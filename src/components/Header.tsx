@@ -4,173 +4,164 @@
  */
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react';
 import { useUI } from '../context/UIContext';
 
-interface NavLinkItem {
-  id: string;
+interface NavItem {
   label: string;
-  path?: string;
+  to: string;
+  anchor?: string;
 }
 
-const JUMP_LINKS: NavLinkItem[] = [
-  { id: 'builds', label: '01 BUILDS' },
-  { id: 'method', label: '02 METHOD' },
-  { id: 'decisions', label: '03 DECISIONS' },
-  { id: 'canon', label: '04 CANON', path: '/books' },
-  { id: 'writing', label: '05 WRITING' },
-  { id: 'about', label: '06 ABOUT', path: '/about' },
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Commercial Studio', to: '/', anchor: 'film-studio' },
+  { label: 'Work', to: '/projects' },
+  { label: 'Services', to: '/services' },
+  { label: 'Writing', to: '/writing' },
+  { label: 'About', to: '/about' },
 ];
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { openContact, theme, toggleTheme } = useUI();
+  const location = useLocation();
   const navigate = useNavigate();
 
-  const handleNavClick = (link: NavLinkItem) => {
+  const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
-    if (link.path && link.path !== '/') {
-      navigate(link.path);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (item.anchor) {
+      if (location.pathname === '/') {
+        document.getElementById(item.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        navigate('/');
+        setTimeout(() => {
+          document.getElementById(item.anchor!)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 140);
+      }
       return;
     }
-    const element = document.getElementById(link.id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      navigate('/');
-      setTimeout(() => {
-        document.getElementById(link.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 150);
-    }
+    navigate(item.to);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <motion.nav
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed top-0 w-full z-40 bg-brand-bg/90 backdrop-blur-md border-b border-brand-dark/10 transition-colors duration-300"
+    <header
+      className="fixed top-0 inset-x-0 z-40 bg-brand-bg/85 backdrop-blur-md border-b border-brand-line transition-colors duration-300"
       id="main-nav"
     >
-      <div className="flex justify-between items-center px-4 md:px-12 py-4.5 w-full max-w-7xl mx-auto">
-        {/* Brand Logo */}
-        <button
-          onClick={() => {
-            navigate('/');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="font-serif text-xl md:text-2xl font-bold tracking-tighter text-brand-dark cursor-pointer transition-transform duration-300 hover:scale-[1.02] flex items-center gap-2"
+      <div className="max-w-6xl mx-auto px-6 md:px-10 h-16 md:h-[72px] flex items-center justify-between gap-6">
+        {/* Wordmark */}
+        <Link
+          to="/"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="group flex items-baseline gap-3 text-brand-dark focus-visible:outline-offset-4"
           id="nav-logo"
         >
-          <span>ZACHARY ONGERI</span>
-          <span className="font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border border-brand-accent/30 bg-brand-accent/5 text-brand-accent sharp-edge font-normal hidden sm:inline-block">
-            BUILDER
+          <span className="font-editorial text-[21px] md:text-[23px] font-medium tracking-[-0.02em] group-hover:text-brand-accent transition-colors">
+            Zachary Ongeri
           </span>
-        </button>
+          <span className="hidden xl:inline-block font-mono text-[10px] tracking-[0.08em] uppercase text-brand-muted">
+            Systems · Direction
+          </span>
+        </Link>
 
-        {/* Minimalist Section Jump Bar */}
-        <div className="hidden lg:flex items-center gap-2 bg-brand-surface/60 border border-brand-dark/10 p-1 sharp-edge">
-          {JUMP_LINKS.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => handleNavClick(link)}
-              className="font-mono text-[10px] tracking-wider px-3 py-1.5 text-brand-muted hover:text-brand-dark hover:bg-brand-dark/5 transition-all sharp-edge cursor-pointer"
-            >
-              {link.label}
-            </button>
-          ))}
-        </div>
+        {/* Desktop Nav */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
+          {NAV_ITEMS.map((item) => {
+            const isActive = !item.anchor && location.pathname === item.to;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => handleNavClick(item)}
+                className={`text-[13px] tracking-[-0.01em] transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-brand-dark font-semibold'
+                    : 'text-brand-muted hover:text-brand-dark font-medium'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
 
-        {/* Action Controls (Theme Switcher + Quick Contact) */}
+        {/* Actions */}
         <div className="flex items-center gap-2.5">
-          {/* Theme Switcher */}
           <button
+            type="button"
             onClick={toggleTheme}
-            className="p-2 border border-brand-dark/20 hover:border-brand-accent text-brand-dark hover:text-brand-accent bg-transparent transition-all duration-300 sharp-edge cursor-pointer flex items-center justify-center"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            className="h-9 w-9 rounded-full border border-brand-line hover:border-brand-line-strong text-brand-muted hover:text-brand-dark flex items-center justify-center transition-colors cursor-pointer"
             id="theme-toggle-btn"
-            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
-            {theme === 'dark' ? (
-              <Sun size={15} className="text-amber-400" />
-            ) : (
-              <Moon size={15} className="text-brand-dark" />
-            )}
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
-          {/* Quick Contact Button */}
           <button
-            onClick={openContact}
-            className="font-sans text-[11px] uppercase tracking-widest font-extrabold px-4 py-2 border border-brand-dark text-brand-dark hover:bg-brand-dark hover:text-brand-bg bg-transparent transition-all duration-300 sharp-edge cursor-pointer hidden sm:inline-flex"
+            type="button"
+            onClick={() => openContact()}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-4 py-2 text-[12.5px] font-medium tracking-[-0.01em] transition-colors cursor-pointer"
             id="nav-cta-btn"
           >
-            Audit
+            <span>Book a Call</span>
+            <ArrowUpRight size={13} />
           </button>
 
-          {/* Mobile hamburger */}
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex lg:hidden p-2 text-brand-dark hover:text-brand-accent transition-colors cursor-pointer"
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="lg:hidden h-9 w-9 rounded-full border border-brand-line text-brand-dark flex items-center justify-center cursor-pointer"
             id="nav-mobile-menu-btn"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden border-t border-brand-line bg-brand-bg px-6 py-6 space-y-5 shadow-lg"
+          id="mobile-nav-drawer"
+        >
+          <nav aria-label="Mobile" className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => handleNavClick(item)}
+                className="text-left py-2.5 text-base font-medium text-brand-dark hover:text-brand-accent border-b border-brand-line/70 last:border-0 transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+            <Link
+              to="/books"
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-brand-dark/40 backdrop-blur-sm z-30 lg:hidden"
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-              className="fixed top-0 right-0 h-full w-72 bg-brand-bg border-l border-brand-dark/15 z-40 lg:hidden flex flex-col p-8 pt-24"
-              id="mobile-nav-drawer"
+              className="py-2.5 text-base font-medium text-brand-muted hover:text-brand-accent transition-colors"
             >
-              <div className="flex flex-col gap-4">
-                {JUMP_LINKS.map((link) => (
-                  <button
-                    key={link.id}
-                    onClick={() => handleNavClick(link)}
-                    className="font-mono text-xs uppercase tracking-widest text-left text-brand-dark hover:text-brand-accent transition-colors border-b border-brand-dark/10 pb-3"
-                  >
-                    {link.label}
-                  </button>
-                ))}
-              </div>
+              Reading Room
+            </Link>
+          </nav>
 
-              <div className="mt-auto space-y-3">
-                <button
-                  onClick={toggleTheme}
-                  className="w-full flex items-center justify-center gap-2 font-sans text-xs uppercase tracking-widest font-bold py-3 border border-brand-dark/20 text-brand-dark sharp-edge"
-                >
-                  {theme === 'dark' ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} />}
-                  <span>{theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
-                </button>
-
-                <button
-                  onClick={() => { openContact(); setMobileOpen(false); }}
-                  className="w-full font-sans text-xs uppercase tracking-widest font-extrabold py-3 border border-brand-dark bg-brand-dark text-brand-bg sharp-edge"
-                >
-                  Systems Audit
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              openContact();
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark text-brand-bg py-3 text-sm font-medium cursor-pointer"
+          >
+            <span>Book a Strategy or Creative Call</span>
+            <ArrowUpRight size={14} />
+          </button>
+        </div>
+      )}
+    </header>
   );
 }

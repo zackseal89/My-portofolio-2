@@ -3,240 +3,198 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { motion } from 'motion/react';
-import { Github, ExternalLink, ShieldCheck, Layers, MessageSquareText, ShoppingBag, Globe, LucideIcon, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, ExternalLink, Film, ShieldCheck, Layers } from 'lucide-react';
 import { PROJECTS, CASE_STUDIES } from '../data';
 import { useUI } from '../context/UIContext';
 
-const PROJECT_ICONS: Record<string, LucideIcon> = {
-  'oreos-platform': Sparkles,
-  'regwatch-platform': ShieldCheck,
-  'vertical-agents': MessageSquareText,
-  'forma-brand': Layers,
-  'naisole-storefront': ShoppingBag,
-  'mnl-advocates-migration': Globe,
-};
+type DisciplineFilter = 'all' | 'studio' | 'systems' | 'commerce';
 
-const STATUS_STYLES: Record<string, string> = {
-  Live: 'bg-green-50 text-green-800 border-green-200',
-  'In Development': 'bg-brand-accent/10 text-brand-dark border-brand-accent/30',
-  'Client Work': 'bg-brand-dark/5 text-brand-muted border-brand-dark/10',
-};
-
-const METRIC_CASE_IDS = ['oreos', 'vertical-agents'];
+const FILTERS: { id: DisciplineFilter; label: string }[] = [
+  { id: 'all', label: 'All Work' },
+  { id: 'studio', label: 'Commercials & Film' },
+  { id: 'systems', label: 'AI & Web Systems' },
+  { id: 'commerce', label: 'Commerce' },
+];
 
 export default function ProjectsPage() {
-  const { openCaseStudy } = useUI();
+  const { openCaseStudy, openContact } = useUI();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState<DisciplineFilter>('all');
+
+  const visibleProjects =
+    filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.discipline === filter);
+
+  const handleProjectInspect = (projectId: string, discipline: string) => {
+    if (discipline === 'studio') {
+      navigate('/');
+      setTimeout(() => {
+        const targetId =
+          projectId === 'mau-koffee-commercial'
+            ? 'video-case-mau-koffee'
+            : 'video-case-narrative-explainers';
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+      return;
+    }
+
+    const mapped = projectId
+      .replace('-platform', '')
+      .replace('-migration', '')
+      .replace('-brand', '');
+    const found = CASE_STUDIES.find((c) => c.id === mapped);
+    if (found) {
+      openCaseStudy(found.id);
+    }
+  };
 
   return (
-    <>
-      {/* PROJECTS SECTION */}
-      <section
-        className="py-32 md:py-40 px-6 md:px-12 w-full max-w-7xl mx-auto"
-        id="projects"
-      >
-        <div className="grid grid-cols-12 gap-8 mb-16">
-          <div className="col-span-12">
-            <span className="font-sans text-xs uppercase tracking-[0.2em] font-extrabold text-brand-accent block mb-3">
-              PRODUCTION BUILDS // FULL STACK INFRASTRUCTURE
-            </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-brand-dark">
-              Selected Projects & Systems
-            </h2>
-            <p className="font-sans text-sm text-brand-muted mt-2 max-w-xl">
-              Retrieval systems and agents, storefronts designed as well as built, and the infrastructure underneath both. Founder operator carrying the cost of bad architecture decisions.
-            </p>
-          </div>
+    <section
+      className="pt-28 md:pt-36 pb-24 px-6 md:px-10 w-full max-w-6xl mx-auto"
+      id="projects"
+    >
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-brand-line mb-12">
+        <div className="space-y-4 max-w-2xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-accent font-medium">
+            Selected Archive
+          </p>
+          <h1 className="font-editorial text-4xl sm:text-5xl md:text-[54px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.06]">
+            Work across <em className="italic">cinema</em> and <em className="italic">code</em>.
+          </h1>
+          <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
+            Production regulatory platforms, human governed agents, headless web infrastructure, DTC storefronts, broadcast brand commercials, and narrative explainer films.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {PROJECTS.map((project) => {
-            const Icon = PROJECT_ICONS[project.id] ?? Layers;
-            return (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-10% 0px' }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="border border-brand-dark/15 hover:border-brand-dark hover:bg-brand-dark/[0.01] transition-all duration-300 p-6 bg-brand-surface relative flex flex-col justify-between group sharp-edge shadow-sm h-full"
-                id={`project-card-${project.id}`}
-              >
-                <div>
-                  {/* Card Visual Hero Thumbnail */}
-                  <div className="relative aspect-video w-full bg-white border border-brand-dark/10 mb-6 flex items-center justify-center overflow-hidden sharp-edge">
-                    {project.id === 'oreos-platform' ? (
-                      <img
-                        src="/assets/images/oreos-platform-hero.png"
-                        alt="OREoS AI Marketing OS Interface Preview"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : project.id === 'cognitive-engine' ? (
-                      <img
-                        src="/assets/images/cognitive-engine-architecture.jpg"
-                        alt="Cognitive Engine Architecture Preview"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : project.id === 'neural-search' ? (
-                      <img
-                        src="/assets/images/neural-search-architecture.jpg"
-                        alt="Neural Search Hybrid Vector Engine Dashboard"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : project.id === 'forma' ? (
-                      <img
-                        src="/assets/images/forma-generative-pipeline.png"
-                        alt="FORMA Generative UI Design System Preview"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <>
-                        <div
-                          className="absolute inset-0 opacity-10"
-                          style={{ backgroundImage: 'radial-gradient(#121212 1px, transparent 0)', backgroundSize: '14px 14px' }}
-                        />
-                        <Icon size={40} className="text-brand-dark/20 group-hover:text-brand-accent/40 transition-colors duration-500" strokeWidth={1.25} />
-                      </>
-                    )}
-                    <div className="absolute top-3 left-3 bg-brand-dark text-brand-bg px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest leading-none sharp-edge z-10">
-                      NO_{project.number}
-                    </div>
-                    <div className={`absolute top-3 right-3 font-mono text-[8px] uppercase tracking-widest px-2 py-0.5 border sharp-edge font-bold z-10 ${STATUS_STYLES[project.status]}`}>
-                      {project.status}
-                    </div>
-                  </div>
-
-                  {/* Text Header */}
-                  <span className="font-mono text-[9px] uppercase tracking-[0.15em] font-bold text-brand-accent block mb-2">
-                    {project.category || 'Production System'}
-                  </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-brand-dark mb-3 group-hover:text-brand-accent transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="font-sans text-xs text-brand-muted leading-relaxed mb-6">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* Subfooter containing technology labels & interactive actions */}
-                <div className="space-y-6 pt-4 border-t border-brand-dark/10">
-                  {/* Technology Chips */}
-                  <div className="flex flex-wrap gap-1">
-                    {project.technologies.map((tech, idx) => (
-                      <span
-                        key={idx}
-                        className="font-mono text-[9px] uppercase tracking-wide px-2 py-0.5 border border-brand-dark/10 text-brand-muted bg-brand-bg/40 sharp-edge"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Actions Links */}
-                  <div className="flex items-center gap-4">
-                    <button
-                      onClick={() => {
-                        const caseId = project.id.replace('-platform', '').replace('-storefront', '').replace('-migration', '').replace('-brand', '');
-                        openCaseStudy(caseId === 'vertical' ? 'vertical-agents' : caseId);
-                      }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 border border-brand-dark text-[10px] uppercase tracking-[0.12em] font-extrabold text-brand-dark hover:bg-brand-dark hover:text-brand-bg transition-all duration-300 sharp-edge cursor-pointer"
-                      id={`project-case-${project.id}`}
-                    >
-                      <span>System Architecture &rarr;</span>
-                    </button>
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center p-2.5 border border-brand-dark/20 text-brand-dark hover:border-brand-accent hover:text-brand-accent transition-colors sharp-edge"
-                        title="Live Link"
-                      >
-                        <ExternalLink size={12} />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* METRICS & CONTEXTUAL WORKSPACE SECTION */}
-      <section
-        className="py-24 md:py-32 px-6 md:px-12 w-full max-w-7xl mx-auto border-t border-brand-dark/15"
-        id="scale"
-      >
-        <div className="grid grid-cols-12 gap-y-12 lg:gap-y-0 lg:gap-12 items-center">
-
-          {/* Left side info block */}
-          <div className="col-span-12 lg:col-span-5 order-2 lg:order-1 flex flex-col justify-center space-y-8">
-
-            <div className="space-y-4">
-              <span className="font-sans text-[11px] uppercase tracking-[0.2em] font-extrabold text-brand-accent block">
-                CORE OPERATING PRINCIPLE
-              </span>
-              <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-brand-dark leading-tight">
-                Built for scale, designed for legibility.
-              </h2>
-            </div>
-
-            <p className="font-sans text-base md:text-lg text-brand-muted leading-relaxed">
-              Every line of code should move a balance sheet number. If it does not cut cost or raise transaction value, it is clutter.
-            </p>
-
-            {/* Statistical dynamic highlight grid */}
-            <div className="grid grid-cols-2 gap-4">
-              {METRIC_CASE_IDS.map((id) => {
-                const study = CASE_STUDIES.find((s) => s.id === id);
-                if (!study) return null;
-                return (
-                  <div
-                    key={id}
-                    onClick={() => openCaseStudy(id)}
-                    className="p-6 border border-brand-dark/15 bg-white/70 hover:border-brand-accent transition-all duration-300 sharp-edge cursor-pointer hover:shadow-sm"
-                    id={`metric-${id}`}
-                  >
-                    <p className="font-serif text-3xl md:text-4xl font-bold text-brand-dark">{study.metricValue}</p>
-                    <p className="font-sans text-[10px] uppercase tracking-wider text-brand-muted mt-2 font-bold leading-tight">
-                      {study.metricLabel}
-                    </p>
-                    <p className="font-sans text-[9px] text-brand-accent mt-1 flex items-center gap-0.5">
-                      View Architecture &rarr;
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-          </div>
-
-          {/* Right side workspace image frame */}
-          <div className="col-span-12 lg:col-span-6 lg:col-start-7 order-1 lg:order-2 flex justify-center lg:justify-end">
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-10% 0px' }}
-              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-              className="aspect-square w-full max-w-[500px] border border-brand-dark p-4 relative bg-brand-surface sharp-edge group shadow-sm hover:border-brand-accent transition-colors duration-300"
-              id="workspace-diagram-frame"
+        {/* Discipline Filter */}
+        <div className="inline-flex flex-wrap rounded-full border border-brand-line bg-brand-surface p-1 self-start lg:self-auto">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                filter === f.id
+                  ? 'bg-brand-dark text-brand-bg'
+                  : 'text-brand-muted hover:text-brand-dark'
+              }`}
             >
-              <img
-                className="w-full h-full object-cover grayscale brightness-95 select-none pointer-events-none group-hover:grayscale-0 transition-all duration-[1200ms]"
-                src="/assets/workspace.png"
-                alt="Workspace layout"
-              />
-              <div className="absolute inset-0 bg-brand-dark/5 pointer-events-none" />
-
-              <div className="absolute top-8 left-8 bg-brand-dark text-brand-bg px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] sharp-edge border border-brand-accent">
-                TECHNICAL CRAFTSMANSHIP
-              </div>
-            </motion.div>
-          </div>
-
+              {f.label}
+            </button>
+          ))}
         </div>
-      </section>
-    </>
+      </div>
+
+      {/* Work Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {visibleProjects.map((project) => (
+          <article
+            key={project.id}
+            className="group rounded-2xl border border-brand-line hover:border-brand-line-strong bg-brand-surface overflow-hidden flex flex-col justify-between transition-colors"
+          >
+            <div>
+              <div className="aspect-[16/9] w-full overflow-hidden border-b border-brand-line bg-brand-subtle relative flex items-center justify-center">
+                {project.imageUrl ? (
+                  <img
+                    src={project.imageUrl}
+                    alt={project.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 text-brand-muted/50">
+                    {project.discipline === 'studio' ? (
+                      <Film size={36} strokeWidth={1.3} />
+                    ) : project.discipline === 'systems' ? (
+                      <ShieldCheck size={36} strokeWidth={1.3} />
+                    ) : (
+                      <Layers size={36} strokeWidth={1.3} />
+                    )}
+                    <span className="font-mono text-[10px] uppercase tracking-widest">
+                      {project.category}
+                    </span>
+                  </div>
+                )}
+
+                <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white font-mono text-[10px] tracking-[0.06em]">
+                  {project.status}
+                </span>
+              </div>
+
+              <div className="p-6 md:p-7 space-y-3">
+                <p
+                  className={`font-mono text-[10.5px] uppercase tracking-[0.1em] font-medium ${
+                    project.discipline === 'studio' ? 'text-brand-craft' : 'text-brand-accent'
+                  }`}
+                >
+                  {project.category}
+                </p>
+                <h2 className="font-editorial text-2xl sm:text-[26px] text-brand-dark group-hover:text-brand-accent transition-colors leading-snug">
+                  {project.title}
+                </h2>
+                <p className="text-sm text-brand-muted leading-relaxed">{project.description}</p>
+
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2.5 py-0.5 rounded-full bg-brand-subtle border border-brand-line font-mono text-[10px] text-brand-muted"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="px-6 md:px-7 py-4 border-t border-brand-line bg-brand-subtle/40 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => handleProjectInspect(project.id, project.discipline)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-dark hover:text-brand-accent transition-colors cursor-pointer"
+              >
+                <span>
+                  {project.discipline === 'studio' ? 'Watch Master & Breakdown' : 'Open Case Study'}
+                </span>
+                <ArrowRight size={13} />
+              </button>
+
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-brand-accent hover:text-brand-dark transition-colors"
+                >
+                  <span>Live</span>
+                  <ExternalLink size={11} />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Bottom Nudge */}
+      <div className="mt-16 rounded-2xl border border-brand-line bg-brand-surface p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h3 className="font-editorial text-2xl text-brand-dark">
+            Have a specific product or system in mind?
+          </h3>
+          <p className="text-sm text-brand-muted">
+            Request a custom 10 second spec concept or book a technical architecture call.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => openContact()}
+          className="inline-flex items-center justify-center rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-6 py-3 text-xs font-medium transition-colors shrink-0 cursor-pointer"
+        >
+          Start a Conversation
+        </button>
+      </div>
+    </section>
   );
 }

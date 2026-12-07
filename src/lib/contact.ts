@@ -3,31 +3,34 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// This site is a fully static build with no backend, database, or server function
-// anywhere behind it. "Submitting" a lead simply builds a pre-filled mailto: link
-// and hands it to the visitor's own email client. The message never touches a
-// server we run. Simple, honest, and there is nothing here that can be breached.
-
 export const CONTACT_EMAIL = 'zacharyongeri121@gmail.com';
 
 export interface LeadPayload {
   name: string;
   email: string;
+  projectType?: string;
   message: string;
 }
 
 export const buildMailtoUrl = (lead: LeadPayload): string => {
-  const subject = `Systems inquiry from ${lead.name}`;
-  const body = `${lead.message}\n\n---\nFrom: ${lead.name}\nReply-to: ${lead.email}`;
+  const topic = lead.projectType ? `${lead.projectType} | ` : '';
+  const subject = `${topic}Inquiry from ${lead.name}`;
+  const bodyLines = [
+    lead.projectType ? `Project Track: ${lead.projectType}` : null,
+    '',
+    lead.message,
+    '',
+    `From: ${lead.name}`,
+    `Reply to: ${lead.email}`,
+  ].filter((line) => line !== null);
 
-  const params = new URLSearchParams({ subject, body });
+  const params = new URLSearchParams({
+    subject,
+    body: bodyLines.join('\n'),
+  });
   return `mailto:${CONTACT_EMAIL}?${params.toString()}`;
 };
 
-// Opens the visitor's default mail client with the brief pre-filled.
-// Returns true if the attempt was made (there's no reliable way to confirm
-// an external mail client actually opened, so callers should treat this as
-// "dispatched" rather than "delivered").
 export const sendLeadViaMailto = (lead: LeadPayload): boolean => {
   try {
     window.location.href = buildMailtoUrl(lead);

@@ -4,29 +4,26 @@
  */
 
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 export default function NotFoundPage() {
   return (
-    <section className="flex-1 flex items-center justify-center py-32 px-6 md:px-12 w-full max-w-3xl mx-auto text-center">
-      <div className="space-y-6">
-        <span className="font-mono text-xs uppercase tracking-[0.25em] font-extrabold text-brand-accent block">
-          404 // ROUTE_UNRESOLVED
-        </span>
-        <h1 className="font-serif text-4xl md:text-6xl font-bold tracking-tight text-brand-dark">
-          This page doesn't exist.
-        </h1>
-        <p className="font-sans text-sm md:text-base text-brand-muted leading-relaxed max-w-lg mx-auto">
-          Neither, arguably, does inherent meaning. But the rest of this site is
-          considerably better sourced than that sentence, so let's get you back to it.
-        </p>
-        <div className="pt-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 bg-brand-dark text-brand-bg border border-brand-dark hover:bg-brand-accent hover:border-brand-accent px-8 py-4 font-sans text-xs uppercase tracking-[0.16em] font-extrabold transition-all duration-300 sharp-edge cursor-pointer"
-          >
-            Return to Home
-          </Link>
-        </div>
+    <section className="pt-36 pb-28 px-6 md:px-10 max-w-3xl mx-auto text-center space-y-6">
+      <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand-muted">404</p>
+      <h1 className="font-editorial text-4xl sm:text-5xl text-brand-dark">
+        This page does not exist.
+      </h1>
+      <p className="text-sm text-brand-muted max-w-md mx-auto leading-relaxed">
+        The link you followed may have moved during the recent redesign. Head back to the main showcase or explore the archive.
+      </p>
+      <div className="pt-2">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-6 py-3 text-xs font-medium transition-colors"
+        >
+          <ArrowLeft size={14} />
+          <span>Return Home</span>
+        </Link>
       </div>
     </section>
   );

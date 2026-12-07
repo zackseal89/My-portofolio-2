@@ -3,121 +3,128 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, FileText } from 'lucide-react';
+import { PROFILE } from '../data';
 import { useUI } from '../context/UIContext';
 
 export default function Footer() {
-  const [utcTime, setUtcTime] = useState<string>('');
   const { openContact } = useUI();
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      const formatDigit = (num: number) => num.toString().padStart(2, '0');
-
-      const yyyy = now.getUTCFullYear();
-      const mm = formatDigit(now.getUTCMonth() + 1);
-      const dd = formatDigit(now.getUTCDate());
-      const hh = formatDigit(now.getUTCHours());
-      const min = formatDigit(now.getUTCMinutes());
-      const ss = formatDigit(now.getUTCSeconds());
-
-      setUtcTime(`${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <footer className="w-full py-24 bg-brand-bg border-t border-brand-dark/20" id="main-footer">
-      <div className="grid grid-cols-12 gap-y-12 md:gap-y-0 px-6 md:px-12 max-w-7xl mx-auto items-stretch">
-
-        {/* Left Signature */}
-        <div className="col-span-12 md:col-span-6 flex flex-col justify-between gap-6" id="footer-brand-info">
-          <div>
-            <div className="font-serif text-3xl font-bold tracking-tighter text-brand-dark mb-4 font-black">ZACHARY ONGERI</div>
-            <p className="font-sans text-xs text-brand-muted/85 leading-relaxed max-w-sm">
-              © {new Date().getFullYear()} Zachary Ongeri. AI Native Software Developer // Agentic & LLM Systems.<br />
-              <span className="font-mono text-[10px] text-brand-accent tracking-widest uppercase font-bold mt-1.5 block">
-                Nairobi, Kenya (UTC+3) // Remote with EU, US & APAC Overlap.
-              </span>
+    <footer className="w-full border-t border-brand-line bg-brand-bg" id="main-footer">
+      <div className="max-w-6xl mx-auto px-6 md:px-10 py-16 md:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-brand-line">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-4">
+            <Link to="/" className="font-editorial text-2xl font-medium tracking-[-0.02em] text-brand-dark inline-block">
+              Zachary Ongeri
+            </Link>
+            <p className="text-sm text-brand-muted leading-relaxed max-w-sm">
+              {PROFILE.role} at {PROFILE.organization}. Designing production AI systems, digital infrastructure, and broadcast grade brand stories.
+            </p>
+            <p className="font-mono text-[11px] text-brand-muted">
+              {PROFILE.location} · Available globally
             </p>
           </div>
 
-          {/* Live UTC precision block */}
-          <div className="flex items-center gap-2" id="footer-time-clock">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-accent"></span>
-            </span>
-            <p className="font-mono text-xs text-brand-muted tracking-tight">
-              SYS_TIME: <span className="text-brand-dark font-medium">{utcTime || 'SYS_ACTIVE'} UTC</span>
+          {/* Navigation Column */}
+          <div className="md:col-span-3 space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand-muted">
+              Index
             </p>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link to="/projects" className="text-brand-dark/80 hover:text-brand-accent transition-colors">
+                  Selected Work
+                </Link>
+              </li>
+              <li>
+                <Link to="/services" className="text-brand-dark/80 hover:text-brand-accent transition-colors">
+                  Services &amp; Retainers
+                </Link>
+              </li>
+              <li>
+                <Link to="/writing" className="text-brand-dark/80 hover:text-brand-accent transition-colors">
+                  Field Notes &amp; Essays
+                </Link>
+              </li>
+              <li>
+                <Link to="/books" className="text-brand-dark/80 hover:text-brand-accent transition-colors">
+                  The Reading Room
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="text-brand-dark/80 hover:text-brand-accent transition-colors">
+                  Story &amp; Credentials
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Direct Contact Column */}
+          <div className="md:col-span-4 space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand-muted">
+              Direct Channels
+            </p>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="text-brand-dark font-medium hover:text-brand-accent transition-colors inline-flex items-center gap-1"
+                >
+                  <span>{PROFILE.email}</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-dark/80 hover:text-brand-accent transition-colors inline-flex items-center gap-1"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-dark/80 hover:text-brand-accent transition-colors inline-flex items-center gap-1"
+                >
+                  <span>GitHub (@zackseal89)</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              </li>
+              <li className="pt-1 flex flex-wrap gap-3">
+                <a
+                  href={PROFILE.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-brand-muted hover:text-brand-dark border border-brand-line hover:border-brand-line-strong rounded-full px-3 py-1.5 transition-colors"
+                >
+                  <FileText size={12} />
+                  <span>Resume PDF</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => openContact()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-dark border border-brand-accent/30 hover:border-brand-dark rounded-full px-3 py-1.5 transition-colors cursor-pointer"
+                >
+                  <span>Start a Conversation</span>
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Right Navigation & External Links */}
-        <div className="col-span-12 md:col-span-6 flex flex-col justify-between items-start md:items-end gap-8" id="footer-links">
-          <div className="flex flex-wrap gap-x-12 gap-y-4" id="footer-nav-menu">
-            <Link
-              to="/#selected-builds"
-              className="font-sans text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors duration-200"
-            >
-              Builds
-            </Link>
-            <Link
-              to="/projects"
-              className="font-sans text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors duration-200"
-            >
-              Projects
-            </Link>
-            <Link
-              to="/services"
-              className="font-sans text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors duration-200"
-            >
-              Services
-            </Link>
-            <Link
-              to="/about"
-              className="font-sans text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors duration-200"
-            >
-              Build Log
-            </Link>
-            <button
-              onClick={openContact}
-              className="font-sans text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors duration-200 cursor-pointer"
-            >
-              Contact
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-x-8 gap-y-4 md:text-right" id="footer-external-links">
-            <a
-              href="https://linkedin.com/in/zachary-ongeri-253593231"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-sans text-sm text-brand-muted hover:text-brand-dark transition-colors duration-200 inline-block hover:-translate-y-0.5 transition-transform"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://github.com/zacharyongeri"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-sans text-sm text-brand-muted hover:text-brand-dark transition-colors duration-200 inline-block hover:-translate-y-0.5 transition-transform"
-            >
-              GitHub
-            </a>
-            <a
-              href="mailto:zacharyongeri121@gmail.com"
-              className="font-sans text-sm text-brand-muted hover:text-brand-dark transition-colors duration-200 inline-block hover:-translate-y-0.5 transition-transform"
-            >
-              zacharyongeri121@gmail.com
-            </a>
-          </div>
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-brand-muted">
+          <p>© {new Date().getFullYear()} Zachary Ongeri. Engineered with restraint, zero trackers, and zero backend bloat.</p>
+          <p className="font-mono text-[11px]">Newsreader · Plus Jakarta Sans · IBM Plex Mono</p>
         </div>
-
       </div>
     </footer>
   );

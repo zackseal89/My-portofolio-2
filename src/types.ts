@@ -18,12 +18,24 @@ export interface AgentBuildStep {
   description: string;
 }
 
-export interface EngagementShape {
-  id: string;
+export interface ProductionStep {
+  step: string;
   title: string;
   subtitle: string;
   description: string;
+  standard: string;
+}
+
+export interface EngagementShape {
+  id: string;
+  track: 'studio' | 'systems';
+  badge: string;
+  title: string;
+  subtitle: string;
+  bestFor: string;
+  description: string;
   deliverables: string[];
+  turnaround: string;
 }
 
 export interface SprintWeek {
@@ -40,9 +52,11 @@ export interface Project {
   description: string;
   technologies: string[];
   status: 'Live' | 'In Development' | 'Client Work';
-  category?: string;
+  category: string;
+  discipline: 'systems' | 'studio' | 'commerce';
   liveUrl?: string;
   repoUrl?: string;
+  imageUrl?: string;
 }
 
 export interface Experience {
@@ -50,8 +64,17 @@ export interface Experience {
   period: string;
   role: string;
   company: string;
+  location?: string;
   description: string;
   bulletPoints: string[];
+}
+
+export interface Credential {
+  id: string;
+  issuer: string;
+  title: string;
+  kind: 'Education' | 'Certification' | 'Honour';
+  detail: string;
 }
 
 export interface SkillCategory {
@@ -66,7 +89,10 @@ export interface CaseStudy {
   title: string;
   subtitle: string;
   category: string;
+  discipline: 'systems' | 'studio' | 'commerce';
+  clientOrContext: string;
   description: string;
+  storyHook: string;
   metricValue: string;
   metricLabel: string;
   duration: string;
@@ -74,11 +100,54 @@ export interface CaseStudy {
   technologies: string[];
   challenge: string;
   solution: string;
+  outcome: string;
+  liveUrl?: string;
+  imageUrl?: string;
   workflowSteps: {
     title: string;
     description: string;
     status: 'pending' | 'active' | 'completed';
   }[];
+}
+
+export interface VideoStill {
+  src: string;
+  alt: string;
+  caption: string;
+  stage: string;
+}
+
+export interface VideoCaseStudy {
+  id: string;
+  slug: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  formatLabel: string;
+  durationLabel: string;
+  aspectRatio: '16/9' | '9/16';
+  videoSrc: string;
+  posterSrc: string;
+  companionVideo?: {
+    label: string;
+    aspectRatio: '16/9' | '9/16';
+    videoSrc: string;
+    posterSrc: string;
+    caption: string;
+  };
+  challenge: string;
+  directionAndPipeline: string[];
+  deliverables: string[];
+  standards: string[];
+  stills: VideoStill[];
+}
+
+export interface FAQItem {
+  id: string;
+  question: string;
+  answer: string;
+  audience: 'Brands & Agencies' | 'Systems & Advisory';
 }
 
 export interface Service {
@@ -89,10 +158,6 @@ export interface Service {
   deliverables: string[];
 }
 
-// A single essay, article, or book, sourced at build time from a
-// markdown file in src/content/writing/. See that folder's README
-// for the frontmatter format. Nothing here is hand-typed into this
-// file; add a new .md file and it appears automatically.
 export interface WritingPiece {
   slug: string;
   title: string;
@@ -106,17 +171,6 @@ export interface WritingPiece {
   content?: string;
 }
 
-export interface LeadSubmission {
-  id: string;
-  name: string;
-  email: string;
-  message: string;
-  classification?: string;
-  confidence?: number;
-  routedTo?: string;
-  loading?: boolean;
-}
-
 export interface Book {
   id: string;
   title: string;
@@ -126,6 +180,5 @@ export interface Book {
   verdict: string;
   impactOnCode: string;
   keyAxiom: string;
-  status: 'Deep Re-read' | 'Foundational' | 'Reference';
+  status: 'Deep Reread' | 'Foundational' | 'Reference';
 }
-

@@ -3,504 +3,781 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { CaseStudy, Service, Project, Experience, SkillCategory, BuildDecision, AgentBuildStep, EngagementShape, SprintWeek, Book } from './types';
+import {
+  CaseStudy,
+  Service,
+  Project,
+  Experience,
+  Credential,
+  SkillCategory,
+  BuildDecision,
+  AgentBuildStep,
+  ProductionStep,
+  EngagementShape,
+  SprintWeek,
+  FAQItem,
+  Book,
+} from './types';
+
+export const PROFILE = {
+  name: 'Zachary Ongeri',
+  role: 'AI & Digital Transformation Associate',
+  organization: 'MNL Advocates LLP',
+  umbrellaTitle: 'Systems Architect, AI Strategist & Commercial Director',
+  location: 'Nairobi, Kenya (UTC+3)',
+  availability: 'Advisory, Systems & Commercial Production · Global (EU / US / APAC Overlap)',
+  email: 'zacharyongeri121@gmail.com',
+  githubUrl: 'https://github.com/zackseal89',
+  linkedinUrl: 'https://linkedin.com/in/zachary-ongeri-253593231',
+  resumeUrl: '/Zachary_Ongeri_AI_Developer_Resume.pdf',
+  shortBio:
+    "Zachary Ongeri is MNL Advocates LLP's AI & Digital Transformation Associate, a full stack developer, AI strategist, and AI native commercial director who builds retrieval systems, human governed agents, digital infrastructure, and broadcast grade visual campaigns.",
+  fullBioParagraphs: [
+    "Zachary Ongeri is MNL Advocates LLP's AI & Digital Transformation Associate, a full stack developer and AI strategist who designs and builds the firm's AI applications, retrieval systems, and digital infrastructure, helping service businesses and modern brands operate in the AI age safely and responsibly.",
+    "At MNL Advocates LLP, he leads LegalTech innovation and digital transformation. He built the firm's regulatory intelligence platform, an end to end retrieval system covering Central Bank of Kenya (CBK) and Office of the Data Protection Commissioner (ODPC) filings with role based access controls, and led the migration of the firm's website to a headless architecture with stronger structured data and search discovery.",
+    'His engineering work spans application architecture, data modelling, integrations, and deployment alongside retrieval augmented generation and AI agent tooling. Across clinics, vehicle dealerships, and short stay hospitality businesses, he has shipped conversational AI agents and operations automation built around a strict invariant: explicit human approval for agent actions.',
+    'The same obsession with control, brand safety, and editorial precision drives his commercial production studio. Through a proprietary agentic production engine, he directs broadcast grade product commercials with exact packaging and label lock alongside high retention narrative explainer films, delivering agency caliber taste without traditional shoot timelines or generic AI artifacts.',
+    "Zachary holds a Bachelor of Science in Economics and Statistics from the University of Nairobi and completed the Power Learn Project (PLP) Software Engineering programme, finishing top of his cohort. He is certified by Google as an Agentic Professional Architect and holds Google's AI Professional Certificate, alongside Microsoft's AI for Managers, AI for Leaders, and AI in Marketing & Sales programs. His guidance to business leaders is grounded in practical frameworks covering build vs buy decisions, workflow optimization, data privacy, and measurable ROI.",
+  ],
+};
+
+export const CREDENTIALS: Credential[] = [
+  {
+    id: 'cred-google-architect',
+    issuer: 'Google',
+    title: 'Certified Agentic Professional Architect',
+    kind: 'Certification',
+    detail: 'Enterprise agentic system design, tool calling governance, evaluation harnesses, and production deployment.',
+  },
+  {
+    id: 'cred-google-ai',
+    issuer: 'Google',
+    title: 'AI Professional Certificate',
+    kind: 'Certification',
+    detail: 'Applied machine learning systems, responsible AI implementation, and operational workflow automation.',
+  },
+  {
+    id: 'cred-microsoft-exec',
+    issuer: 'Microsoft',
+    title: 'AI for Leaders, AI for Managers & AI in Marketing & Sales',
+    kind: 'Certification',
+    detail: 'Executive AI strategy, build vs buy frameworks, data privacy governance, and commercial ROI measurement.',
+  },
+  {
+    id: 'cred-uon',
+    issuer: 'University of Nairobi',
+    title: 'B.Sc. in Economics & Statistics',
+    kind: 'Education',
+    detail: 'Quantitative foundation in econometrics, probability, decision theory, and balance sheet rigour.',
+  },
+  {
+    id: 'cred-plp',
+    issuer: 'Power Learn Project (PLP)',
+    title: 'Software Engineering Programme · Top of Cohort',
+    kind: 'Honour',
+    detail: 'Finished first in cohort across full stack architecture, database design, and applied software engineering.',
+  },
+];
+
+export const AGENTIC_PRODUCTION_ENGINE: ProductionStep[] = [
+  {
+    step: '01',
+    title: 'Strategy, Script & Shot Architecture',
+    subtitle: 'Commercial & Editorial Blueprint',
+    description:
+      'Every campaign or system begins with the commercial outcome, hook mechanics, and brand guardrails locked in writing before a single frame is generated or line of code is written.',
+    standard: 'Zero prompt roulette',
+  },
+  {
+    step: '02',
+    title: 'Product, Brand & Data Lock',
+    subtitle: 'Deterministic Anchor Layer',
+    description:
+      'Exact packaging geometry, serif typography, matte surface finish, lighting physics, and database RLS tenant boundaries are anchored upfront so identity never drifts across scenes or queries.',
+    standard: '100% packaging & schema fidelity',
+  },
+  {
+    step: '03',
+    title: 'Directed Stills, Code & Motion',
+    subtitle: 'Grounded Optics & Clean Architecture',
+    description:
+      'Multi angle studio packshots, real world lens choreography, illustrated worlds, and deep modular software components built for legibility rather than spectacle.',
+    standard: 'Editorial taste first',
+  },
+  {
+    step: '04',
+    title: 'Agentic Editorial & Compiler QA',
+    subtitle: 'Frame by Frame & Automated Verification',
+    description:
+      'Every video cut undergoes 1fps contact sheet artifact inspection and surgical trim cuts; every software system runs through strict TypeScript, regression evals, and human approval gates.',
+    standard: '1fps QA · Fail closed gates',
+  },
+  {
+    step: '05',
+    title: 'Broadcast Mastering & Production Ship',
+    subtitle: 'Delivery Ready for Revenue',
+    description:
+      'Original beat mapped scoring, tactile ASMR sound design, clean voiceover ducking, broadcast loudness mastering (16:9, 9:16, 1:1), or edge deployed software with full team documentation.',
+    standard: 'Broadcast master · Edge production',
+  },
+];
 
 export const CASE_STUDIES: CaseStudy[] = [
   {
-    id: 'oreos',
-    number: '01',
-    title: 'OREoS (Flagship Product)',
-    subtitle: 'The marketing workspace that already knows your business - live at oreos.online.',
-    category: 'Agentic & LLM Systems',
-    description: 'Architected and shipped a multi-tenant marketing workspace grounded in live store context. Connects store URLs to autonomously extract brand voice, catalog SKUs, and media into persistent workspace context. Features a tool-calling AI Copilot with server-enforced human approval gates (toolApproval: user-approval), Postgres RLS multi-tenant isolation, and isolated PostProxy OAuth publishing queues for Instagram, TikTok, LinkedIn, and X.',
-    metricValue: 'ZERO-LEAK',
-    metricLabel: 'Postgres RLS & Server-Enforced Approval',
-    duration: 'Founder Build // Live in Production',
-    role: 'Founder & Full-Stack Systems Architect',
-    technologies: ['Next.js 14', 'PostgreSQL (Supabase RLS)', 'PostProxy OAuth Gateway', 'Multi-Tenant Context Grounding', 'Claude / LLM Tool Calling', 'Tailwind CSS'],
-    challenge: 'Founders and merchants waste hours repeatedly briefing generic AI chatbots from scratch with every prompt, while unverified autonomous AI tools risk brand reputation through uncontrolled, hallucinated social publishing.',
-    solution: 'Built a one-person codebase shipped daily: crawls store URLs to extract typography, palette, SKUs, and inventory into isolated Postgres RLS workspaces in under 2 minutes. Decoupled AI generation from live scheduling using an explicit human review card gate, backed by PostProxy OAuth token isolation.',
-    workflowSteps: [
-      { title: 'Brand & Catalog Grounding', description: 'Autonomous crawler extracts store palette, typography, voice guidelines, and live SKU inventory in under 2 minutes with zero manual entry.', status: 'completed' },
-      { title: 'Multi-Tenant Postgres RLS', description: 'Database-level Row Level Security policies enforce workspace isolation at query execution; short-lived signed URLs for workspace media.', status: 'completed' },
-      { title: 'AI Copilot & Approval Gate', description: 'AI studio drafts platform-native posts with strict server-enforced toolApproval: { schedulePost: "user-approval" } gates before scheduling.', status: 'completed' },
-      { title: 'PostProxy OAuth Gateway', description: 'Token-isolated dispatch pipeline delivering verified campaigns to Instagram, TikTok, LinkedIn, and X without storing passwords.', status: 'completed' }
-    ]
-  },
-  {
     id: 'regwatch',
+    number: '01',
+    title: 'RegWatch: Regulatory Intelligence Platform',
+    subtitle: 'Turning Central Bank of Kenya (CBK) and ODPC filings into role isolated institutional intelligence inside MNL Advocates LLP.',
+    category: 'LegalTech & Retrieval Systems',
+    discipline: 'systems',
+    clientOrContext: 'MNL Advocates LLP · Production Platform',
+    storyHook: 'When competing institutional clients share a regulatory database, an application layer bug is a confidentiality failure.',
+    description:
+      'Designed and built MNL Advocates LLP’s regulatory intelligence platform end to end: Voyage AI semantic embeddings, Supabase pgvector retrieval, Next.js 14 application layer, and database enforced role based access controls covering CBK and ODPC filings.',
+    metricValue: 'RBAC + RLS',
+    metricLabel: 'Database Enforced Client Isolation (CBK & ODPC)',
+    duration: 'Production Platform',
+    role: 'AI & Digital Transformation Associate',
+    technologies: ['Next.js 14', 'Supabase pgvector', 'Postgres RLS / RBAC', 'Voyage AI Embeddings', 'Anthropic Claude API', 'Vercel Edge'],
+    challenge:
+      'Legal and compliance teams tracked Central Bank of Kenya (CBK) and Office of the Data Protection Commissioner (ODPC) regulatory updates manually, with no scalable way to search filings across matters while mathematically guaranteeing one client’s records could never surface in another’s results.',
+    solution:
+      'Engineered an end to end retrieval pipeline where tenant and role isolation lives directly inside PostgreSQL Row Level Security (RLS) policies rather than fragile application filters. Owned ingestion, semantic chunking, vector ranking, authentication, citation verification, and deployment.',
+    outcome:
+      'Compresses hours of manual gazette cross referencing into verified, citation backed legal answers while failing closed at the database layer.',
+    imageUrl: '/assets/images/cognitive-engine-architecture.jpg',
+    workflowSteps: [
+      { title: 'Regulatory Filing Ingestion', description: 'Parses incoming CBK directives, ODPC determinations, and client documents tagged to strict role scopes at entry.', status: 'completed' },
+      { title: 'Voyage AI Semantic Encoding', description: 'Chunks legal prose along structural boundaries and embeds vectors for precision statutory recall.', status: 'completed' },
+      { title: 'RLS Scoped Vector Query', description: 'Executes pgvector similarity search inside PostgreSQL role policies so unauthorized rows cannot be read.', status: 'active' },
+      { title: 'Cited Compliance Synthesis', description: 'Synthesizes structured answers anchored directly to verifiable regulatory clauses and source citations.', status: 'completed' },
+    ],
+  },
+  {
+    id: 'oreos',
     number: '02',
-    title: 'RegWatch Compliance SaaS',
-    subtitle: 'Multi-tenant regulatory intelligence platform built inside MNL Advocates LLP.',
-    category: 'Agentic & LLM Systems',
-    description: 'A full retrieval pipeline end-to-end: Voyage AI embeddings, Supabase pgvector store, Next.js 14 application layer, covering Central Bank of Kenya (CBK) and Data Protection Commissioner (ODPC) filings. Isolation sits in Postgres row-level security policies rather than application logic.',
-    metricValue: 'LIVE PLATFORM',
-    metricLabel: 'CBK & ODPC Filings Coverage',
-    duration: 'Ongoing',
-    role: 'AI Associate & Product Builder',
-    technologies: ['Next.js 14', 'Supabase (pgvector + RLS)', 'Voyage AI Embeddings', 'Anthropic Claude API', 'Vercel Edge Functions'],
-    challenge: 'Legal and compliance teams tracked CBK and ODPC regulatory changes by hand, with no reliable guarantee that one client\'s filings would never surface in another client\'s results.',
-    solution: 'Engineered a full retrieval pipeline with a strict three-role row-level security model. Ingestion, chunking, embedding, ranking, auth, and front-end deployment were owned end-to-end so security policies fail closed at the database layer.',
+    title: 'OREoS: Brand Grounded Marketing OS',
+    subtitle: 'A multi tenant marketing workspace that already knows your business, with server enforced human approval before anything goes live.',
+    category: 'Agentic SaaS & Human Governance',
+    discipline: 'systems',
+    clientOrContext: 'Founder Build · Live at oreos.online',
+    storyHook: 'Autonomous AI that publishes directly to brand channels is a reputation liability. Human approval belongs in server architecture, not in a prompt.',
+    description:
+      'Architected and shipped a multi tenant marketing workspace live at oreos.online. Crawls merchant store URLs in under two minutes to ground typography, palette, voice, and live SKUs inside Postgres RLS workspaces, pairing an AI Copilot with strict server enforced approval gates and PostProxy OAuth publishing.',
+    metricValue: 'ZERO LEAK',
+    metricLabel: 'Server Enforced Approval & Postgres RLS',
+    duration: 'Live in Production',
+    role: 'Founder & Full Stack Systems Architect',
+    technologies: ['Next.js 14', 'PostgreSQL (Supabase RLS)', 'LLM Tool Calling', 'PostProxy OAuth Gateway', 'Multi Tenant Grounding', 'Tailwind CSS'],
+    challenge:
+      'Founders waste hours rebriefing generic AI tools on their brand voice and catalog every session, while unchecked auto publishing agents risk hallucinated copy reaching live social accounts.',
+    solution:
+      'Built an autonomous store ingestion layer paired with a strict architectural invariant: server enforced user approval before scheduling. The AI Copilot drafts channel native campaigns for Instagram, TikTok, LinkedIn, and X, while live dispatch remains locked behind an authenticated human review card and isolated OAuth tokens.',
+    outcome:
+      'Shipped and operated live at oreos.online as a single architect codebase, proving startup velocity and brand safety can coexist.',
+    liveUrl: 'https://oreos.online',
+    imageUrl: '/assets/images/oreos-platform-hero.png',
     workflowSteps: [
-      { title: 'Document Ingestion', description: 'Triggers on incoming regulatory gazettes and client filings, tagged to the correct role scope on entry.', status: 'completed' },
-      { title: 'Voyage Semantic Chunking', description: 'Splits text dynamically and encodes chunks using Voyage AI embeddings.', status: 'completed' },
-      { title: 'RLS-Scoped Vector Query', description: 'Calculates cosine distance against Supabase pgvector, filtered first by row-level security policies.', status: 'active' },
-      { title: 'Claude Compliance Synthesis', description: 'Synthesizes compliance answers cross-referenced with verifiable document citations without crossing role boundaries.', status: 'pending' }
-    ]
-  },
-  {
-    id: 'vertical-agents',
-    number: '03',
-    title: 'Vertical AI Agents',
-    subtitle: 'Production conversational agents across Kenyan and United States markets.',
-    category: 'Agentic & LLM Systems',
-    description: 'Conversational agents on the WhatsApp Business API and Claude API that answer inbound enquiries and qualify leads in under 30 seconds, with immediate handoff to a human when out of depth. Built narrow for clinics, dealerships, and short stay hosts.',
-    metricValue: '< 30 SEC',
-    metricLabel: 'Inbound Lead Qualification',
-    duration: 'Production Deployments',
-    role: 'AI Systems Engineer',
-    technologies: ['WhatsApp Business API', 'Claude API', 'Node.js', 'PostgreSQL', 'Webhooks', 'Scheduled Jobs'],
-    challenge: 'General-purpose assistants frequently fail in production by hallucinating details or failing to know when to hand off to a human operator.',
-    solution: 'Built narrow, vertical agents (booking for hosts, triage for clinics, stock & finance for dealerships) that can be rigorously tested, corrected, and trusted by business owners.',
-    workflowSteps: [
-      { title: 'Meta Webhook Ingestion', description: 'Processes real-time inbound WhatsApp Business API messages within milliseconds.', status: 'completed' },
-      { title: 'Intent & Constraint Check', description: 'Evaluates inquiry type against strict prompt guardrails and vertical domain rules.', status: 'completed' },
-      { title: 'Database / API Lookup', description: 'Queries live availability, triage criteria, or inventory stock levels.', status: 'active' },
-      { title: 'Human Handoff Trigger', description: 'Gracefully transfers thread to a human operator when confidence falls below threshold.', status: 'pending' }
-    ]
-  },
-  {
-    id: 'forma',
-    number: '04',
-    title: 'FORMA',
-    subtitle: 'Direct-to-consumer apparel brand, founded and built from the sourcing layer up.',
-    category: 'Ecommerce, Design Through Build',
-    description: 'Owned the full stack of the business: supplier sourcing locked to S-Shaper (OEKO-TEX certified, 100-unit MOQ), sizing rebuilt around East African body proportions, plus a complete visual identity system and Shopify storefront built before the first unit shipped.',
-    metricValue: '100 MOQ',
-    metricLabel: 'Sourcing & Identity System Locked',
-    duration: 'Founder Build',
-    role: 'Founder & Brand Architect',
-    technologies: ['Shopify', 'S-Shaper Supplier Sourcing', 'Brand Identity System', 'Cormorant Garamond / DM Sans'],
-    challenge: 'Imported shapewear uses size charts unsuited for East African proportions, built on top of fragmented supplier sourcing decisions.',
-    solution: 'Locked manufacturing with S-Shaper at OEKO-TEX certification, rebuilt fit models around East African hip proportions, and built identity, information architecture, product data model, and Shopify conversion path as one system.',
-    workflowSteps: [
-      { title: 'Supplier Lock', description: 'Vetted S-Shaper as manufacturing partner: OEKO-TEX certified, 100-unit minimum order quantity.', status: 'completed' },
-      { title: 'Sizing Model Rebuild', description: 'Re-anchored fit model to East African hip proportions instead of an inherited chart.', status: 'completed' },
-      { title: 'Visual Identity System', description: 'Built complete visual system (obsidian, cream, terracotta, nude) ahead of storefront launch.', status: 'active' },
-      { title: 'Shopify Storefront Launch', description: 'Deploying custom Shopify storefront treating identity, data model, and checkout as one surface.', status: 'pending' }
-    ]
-  },
-  {
-    id: 'naisole',
-    number: '05',
-    title: 'Naisole',
-    subtitle: 'Custom Shopify storefront designed and built end-to-end.',
-    category: 'Ecommerce, Design Through Build',
-    description: 'Store designed and developed end-to-end: category, theme, and customisation detail to launch outcome. Identity, information architecture, product data model, and conversion path treated as one system rather than four handoffs.',
-    metricValue: 'END-TO-END',
-    metricLabel: 'Single-System Commerce Build',
-    duration: 'Completed Build',
-    role: 'Ecommerce Architect & Designer',
-    technologies: ['Shopify Liquid / React', 'Tailwind / Custom CSS', 'Product Data Modelling', 'Conversion UX'],
-    challenge: 'Small merchants suffer when design, data modeling, storefront code, and checkout optimization are handed off between four separate agencies.',
-    solution: 'Executed the whole surface as a single operator: brand identity, storefront code, product schema structure, and conversion rate optimization delivered seamlessly.',
-    workflowSteps: [
-      { title: 'Information Architecture', description: 'Structured category taxonomy and product metadata schemas.', status: 'completed' },
-      { title: 'Bespoke Theme Build', description: 'Custom Shopify storefront theme implementation focused on fast visual rendering.', status: 'completed' },
-      { title: 'Conversion Path Optimization', description: 'Unified cart, checkout, and upsell touchpoints into a frictionless flow.', status: 'active' },
-      { title: 'Launch Outcome QA', description: 'Post-launch metrics tracking and Search Console index verification.', status: 'pending' }
-    ]
+      { title: 'Autonomous Store Grounding', description: 'Crawls merchant URLs to extract brand palette, typography, tone, and live SKU catalogs in under two minutes.', status: 'completed' },
+      { title: 'Tenant Isolated Postgres RLS', description: 'Enforces strict workspace isolation at query execution with short lived signed URLs for brand media.', status: 'completed' },
+      { title: 'Human Approval Gate', description: 'Decouples AI drafting from publishing via server enforced user approval cards so zero unreviewed posts leave the system.', status: 'active' },
+      { title: 'PostProxy OAuth Dispatch', description: 'Publishes approved campaigns across Instagram, TikTok, LinkedIn, and X without storing raw social credentials.', status: 'completed' },
+    ],
   },
   {
     id: 'mnl-advocates',
-    number: '06',
-    title: 'MNL Advocates LLP Migration',
-    subtitle: 'Headless rebuild and search rearchitecture for a top Nairobi law firm.',
-    category: 'Web Infrastructure & Search',
-    description: 'Migrated web presence to a headless stack: WordPress as CMS, Next.js front end, Vercel edge delivery. Architecture, build, redirect mapping, cutover, and post-launch QA were all mine. Rebuilt SEO and AEO from the ground up so practice areas read cleanly to answer engines as well as crawlers.',
-    metricValue: 'SUB-SEC',
-    metricLabel: 'Headless Edge Delivery Load Time',
-    duration: 'Deployed Architecture',
-    role: 'Digital Architect',
-    technologies: ['Headless WordPress CMS', 'Next.js 14', 'Vercel Edge Network', 'SEO / AEO Entity Structuring', 'Schema.org'],
-    challenge: 'Legacy WordPress monolith with DNS issues, slow load times, and practice areas invisible to generative AI answer engines.',
-    solution: 'Decoupled the CMS behind Next.js on Vercel edge infrastructure, mapped practice areas as structured entities for AEO (Answer Engine Optimization), and ran cutover with zero downtime.',
+    number: '03',
+    title: 'MNL Advocates LLP: Headless Transformation',
+    subtitle: 'Rearchitecting a premier Nairobi law firm’s web platform for editorial speed, structured authority, and AI search discovery.',
+    category: 'Digital Infrastructure & AEO',
+    discipline: 'systems',
+    clientOrContext: 'MNL Advocates LLP · Deployed Architecture',
+    storyHook: 'Moving to headless was a search discovery and editorial control decision long before it was a speed decision.',
+    description:
+      'Led the migration of MNL Advocates LLP’s web presence from a monolithic WordPress setup to a decoupled headless architecture (WordPress CMS + Next.js on Vercel Edge), rebuilding structured data, entity graphs, and SEO/AEO discovery from the ground up.',
+    metricValue: 'SUBSECOND',
+    metricLabel: 'Headless Edge Delivery & Structured Discovery',
+    duration: 'Deployed Production',
+    role: 'AI & Digital Transformation Associate',
+    technologies: ['Headless WordPress CMS', 'Next.js 14', 'Vercel Edge Network', 'Schema.org Entity Graphs', 'SEO / AEO Architecture'],
+    challenge:
+      'A legacy monolithic CMS slowed page delivery, complicated DNS management, and buried the firm’s authoritative legal practice areas inside plugin markup illegible to modern search engines and AI answer engines.',
+    solution:
+      'Kept WordPress solely as a familiar editorial CMS while rebuilding the front end in Next.js on Vercel Edge. Mapped practice areas, partners, and thought leadership as clean Schema.org entities and executed DNS cutover and redirect mapping with zero downtime.',
+    outcome:
+      'Subsecond global rendering, effortless editorial publishing for the legal team, and structured entity legibility across Google Search and generative answer engines.',
+    imageUrl: '/assets/images/neural-search-architecture.jpg',
     workflowSteps: [
-      { title: 'DNS & Infrastructure Audit', description: 'Consolidated scattered records and established clean Vercel edge routing.', status: 'completed' },
-      { title: 'Headless Next.js Build', description: 'Connected decoupled WordPress GraphQL/REST feeds to static-first Next.js pages.', status: 'completed' },
-      { title: 'AEO / SEO Rearchitecture', description: 'Structured firm practice areas as entity nodes for AI answer engines and search crawlers.', status: 'completed' },
-      { title: 'Africa Leadership Circle Ops', description: 'Built event operational scaffolding, briefing docs, and document pipelines for Nairobi and Benin summits.', status: 'active' }
-    ]
-  }
+      { title: 'Infrastructure & DNS Audit', description: 'Consolidated legacy DNS records and established zero downtime redirect mapping.', status: 'completed' },
+      { title: 'Headless Next.js Front End', description: 'Decoupled editorial content feeds into statically optimized, edge cached pages.', status: 'completed' },
+      { title: 'Structured Data & AEO', description: 'Modeled practice areas and legal insights as clean Schema.org entity graphs for search and answer engines.', status: 'completed' },
+      { title: 'Summit & Executive Ops', description: 'Built automated executive briefing document pipelines and event ops scaffolding for regional leadership summits.', status: 'active' },
+    ],
+  },
+  {
+    id: 'vertical-agents',
+    number: '04',
+    title: 'Vertical AI Agents & Operations Automation',
+    subtitle: 'Narrow conversational agents for clinics, vehicle dealerships, and short stay hospitality, engineered around human approval.',
+    category: 'Conversational AI & Automation',
+    discipline: 'systems',
+    clientOrContext: 'Kenyan & US Service Businesses',
+    storyHook: 'General assistants hallucinate under customer pressure. Narrow single job agents can be tested, trusted, and handed to real operators.',
+    description:
+      'Delivered production WhatsApp Business API and Claude powered agents alongside operations automation for healthcare clinics, vehicle dealerships, and short stay hospitality operators, qualifying inquiries in under 30 seconds with deterministic human escalation.',
+    metricValue: '< 30 SEC',
+    metricLabel: 'Lead Qualification with Human Approval Gates',
+    duration: 'Production Deployments',
+    role: 'AI Systems Engineer & Strategist',
+    technologies: ['WhatsApp Business API', 'Anthropic Claude API', 'Node.js', 'PostgreSQL', 'Webhook Pipelines', 'Automated Evals'],
+    challenge:
+      'Service businesses lose high intent inquiries to slow after hours replies, yet off the shelf chatbots damage trust by fabricating pricing, availability, or medical guidance.',
+    solution:
+      'Scoped each agent to one vertical transaction: patient triage for clinics, stock and finance qualification for dealerships, and booking assistance for hosts, grounded in live databases with explicit human approval and instant handoff thresholds.',
+    outcome:
+      'Under 30 second inbound response times and measurable operational relief without surrendering human oversight on important actions.',
+    workflowSteps: [
+      { title: 'Real Conversation Audit', description: 'Analyzed hundreds of real customer transcripts before designing state boundaries or prompts.', status: 'completed' },
+      { title: 'Live Database Grounding', description: 'Connected agent queries directly to verified availability calendars, triage rules, and inventory tables.', status: 'completed' },
+      { title: 'Regression Eval Suite', description: 'Encoded edge cases and failure modes as automated tests executed before any prompt update ships.', status: 'active' },
+      { title: 'Human Approval & Escalation', description: 'Routes sensitive commitments or low confidence threads directly to staff with full context summaries.', status: 'completed' },
+    ],
+  },
+  {
+    id: 'forma',
+    number: '05',
+    title: 'FORMA & Naisole: Single Surface Commerce',
+    subtitle: 'DTC brand architecture and bespoke Shopify storefronts where supply chain, identity, and checkout are designed as one system.',
+    category: 'Commerce & Brand Architecture',
+    discipline: 'commerce',
+    clientOrContext: 'Founder Build (FORMA) & Client Storefront (Naisole)',
+    storyHook: 'In commerce, the supply chain is part of the software. Great UX cannot rescue broken sizing or fragmented agency handoffs.',
+    description:
+      'Founded FORMA from the sourcing layer up, locking OEKO TEX certified manufacturing (100 unit MOQ), rebuilding fit around East African proportions, and building brand identity and Shopify architecture together. Delivered Naisole end to end as a single cohesive storefront build.',
+    metricValue: '1 SYSTEM',
+    metricLabel: 'Sourcing, Identity, Schema & Storefront Unified',
+    duration: 'Founder & Client Builds',
+    role: 'Founder & Commerce Architect',
+    technologies: ['Shopify Liquid', 'React & Tailwind', 'Product Data Modelling', 'Brand Identity Systems', 'Conversion UX'],
+    challenge:
+      'Merchants bleed margin when brand identity, supplier sizing, product taxonomy, and storefront code are split across four disconnected vendors.',
+    solution:
+      'Executed sourcing verification, proportion modelling, visual identity, product data schemas, and custom Shopify conversion flows as one continuous design and engineering surface.',
+    outcome:
+      'Eliminated seam friction between physical product truth, editorial brand presentation, and checkout performance.',
+    imageUrl: '/assets/images/forma-generative-pipeline.png',
+    workflowSteps: [
+      { title: 'Manufacturing & Sizing Lock', description: 'Locked certified manufacturing partner (100 MOQ) and rebuilt sizing around real customer proportions.', status: 'completed' },
+      { title: 'Visual Identity System', description: 'Crafted disciplined typography, tactile palettes, and art direction before touching theme code.', status: 'completed' },
+      { title: 'Product Schema & Storefront', description: 'Modeled taxonomy, variants, and custom Shopify Liquid and React storefronts for fast rendering.', status: 'active' },
+      { title: 'Conversion & Discovery QA', description: 'Verified mobile checkout flow, structured product markup, and Search Console indexing.', status: 'completed' },
+    ],
+  },
+];
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'mau-koffee-commercial',
+    number: '01',
+    title: 'Mau Koffee · 30s Craft Commercial',
+    subtitle: 'Broadcast grade beverage spot, locked packshot suite & ASMR mastering.',
+    category: 'Brand Commercial Direction',
+    discipline: 'studio',
+    description:
+      'Product locked 30s sunlit commercial and 10 shot studio packshot suite for a cold crafted iced latte brand, directed through an agentic editorial pipeline with 1fps QA and broadcast loudness mastering.',
+    technologies: ['Product Lock Pipeline', '1fps Artifact QA', 'ASMR Sound Design', 'Broadcast Master', '16:9 / 9:16 Cutdowns'],
+    status: 'Live',
+    imageUrl: '/media/mau-koffee/packshot-overhead.jpg',
+  },
+  {
+    id: 'narrative-explainers',
+    number: '02',
+    title: 'Cinematic Ink & Explainer Films',
+    subtitle: 'High retention narrated stories & 9:16 companion shorts.',
+    category: 'Narrative Explainer Studio',
+    discipline: 'studio',
+    description:
+      'Source backed historical and analytical explainer films pairing voice first pacing, style locked cinematic ink worlds, and automated storyboard and caption pipelines for 16:9 and 9:16 distribution.',
+    technologies: ['Voice First Pacing', 'Style Continuity Lock', 'Agentic Assembly', '16:9 Longform', '9:16 Companion Shorts'],
+    status: 'Live',
+    imageUrl: '/media/explainers/cinematic-ink-signal.png',
+  },
+  {
+    id: 'regwatch-platform',
+    number: '03',
+    title: 'RegWatch Compliance Platform',
+    subtitle: 'Multi tenant regulatory intelligence inside MNL Advocates LLP.',
+    category: 'LegalTech & RAG Systems',
+    discipline: 'systems',
+    description:
+      'End to end retrieval pipeline covering Central Bank of Kenya (CBK) and ODPC filings with Voyage AI embeddings, Supabase pgvector, and database level RBAC/RLS client isolation.',
+    technologies: ['Next.js 14', 'Supabase pgvector', 'Postgres RLS', 'Voyage AI', 'Claude API'],
+    status: 'Live',
+    imageUrl: '/assets/images/cognitive-engine-architecture.jpg',
+  },
+  {
+    id: 'oreos-platform',
+    number: '04',
+    title: 'OREoS',
+    subtitle: 'The marketing workspace that already knows your business.',
+    category: 'Agentic SaaS',
+    discipline: 'systems',
+    description:
+      'Live multi tenant marketing workspace with autonomous store grounding, Postgres RLS isolation, server enforced human approval gates, and PostProxy OAuth social publishing.',
+    technologies: ['Next.js 14', 'PostgreSQL RLS', 'LLM Tool Calling', 'PostProxy OAuth', 'Vercel'],
+    status: 'Live',
+    liveUrl: 'https://oreos.online',
+    imageUrl: '/assets/images/oreos-platform-hero.png',
+  },
+  {
+    id: 'mnl-advocates-migration',
+    number: '05',
+    title: 'MNL Advocates LLP Headless Web',
+    subtitle: 'Decoupled WordPress + Next.js platform & AEO rearchitecture.',
+    category: 'Web Infrastructure & Search',
+    discipline: 'systems',
+    description:
+      'Migrated a premier Nairobi law firm to headless WordPress and Next.js on Vercel Edge, rebuilding structured data and entity graphs for both search engines and AI answer engines.',
+    technologies: ['Headless WordPress', 'Next.js 14', 'Vercel Edge', 'Schema.org', 'AEO / SEO'],
+    status: 'Live',
+    imageUrl: '/assets/images/neural-search-architecture.jpg',
+  },
+  {
+    id: 'vertical-agents',
+    number: '06',
+    title: 'Vertical AI Agents',
+    subtitle: 'WhatsApp & Claude agents for clinics, dealerships, and hosts.',
+    category: 'Conversational AI & Ops',
+    discipline: 'systems',
+    description:
+      'Narrow conversational agents qualifying leads in under 30 seconds across Kenyan and US service businesses, built with automated failure tests and explicit human approval handoffs.',
+    technologies: ['WhatsApp Business API', 'Claude API', 'Node.js', 'PostgreSQL', 'Webhooks'],
+    status: 'Live',
+  },
+  {
+    id: 'forma-brand',
+    number: '07',
+    title: 'FORMA & Naisole Commerce',
+    subtitle: 'Sourcing to storefront DTC brand and bespoke Shopify builds.',
+    category: 'Commerce Architecture',
+    discipline: 'commerce',
+    description:
+      'Single surface commerce execution uniting certified supplier vetting, East African fit modelling, editorial visual identity, product schemas, and converting Shopify storefronts.',
+    technologies: ['Shopify Liquid', 'React', 'Brand Identity', 'Product Data Modelling', 'Conversion UX'],
+    status: 'Client Work',
+    imageUrl: '/assets/images/forma-generative-pipeline.png',
+  },
+];
+
+export const ENGAGEMENT_SHAPES: EngagementShape[] = [
+  {
+    id: 'studio-commercials',
+    track: 'studio',
+    badge: 'DTC · CPG · Lifestyle',
+    title: 'Brand Commercials & Product Films',
+    subtitle: 'Broadcast grade spots & studio packshots without $50k shoot timelines.',
+    bestFor: 'Product launches, hero TV or social spots, seasonal campaigns, and static catalog to video sprints.',
+    description:
+      'Tactile, grounded luxury commercials anchored by exact product and label fidelity. Designed to convert and protect brand equity, never generic AI spectacle.',
+    deliverables: [
+      'Creative concept, script & shot architecture',
+      'Exact product & label lock + multi angle studio packshots',
+      '15s to 30s broadcast hero commercial (16:9)',
+      'Custom score, tactile ASMR sound design & broadcast loudness master',
+      'Paid social hook cutdowns in 9:16 and 1:1',
+    ],
+    turnaround: 'Days to 2 weeks · Fixed scope',
+  },
+  {
+    id: 'studio-explainers',
+    track: 'studio',
+    badge: 'SaaS · Fintech · Media',
+    title: 'Narrative Explainers & Retention Films',
+    subtitle: 'Clarity, authority, and watch time for ideas that are hard to explain in text.',
+    bestFor: 'Complex product launches, brand education, YouTube documentaries, and thought leadership series.',
+    description:
+      'Source backed storytelling combining voice first pacing with unmistakable illustrated worlds across minimalist stick figure, cinematic ink, and editorial linework.',
+    deliverables: [
+      'Research backed script & retention architected hook',
+      'Voice first narration timing & custom locked visual world',
+      '60 to 90s product explainer or 5 min narrative episode (16:9)',
+      'Companion vertical shorts (9:16) for Reels, Shorts & TikTok',
+      'High CTR thumbnail & editorial packaging stills',
+    ],
+    turnaround: '1 to 2 weeks · Project or monthly series',
+  },
+  {
+    id: 'studio-retainer',
+    track: 'studio',
+    badge: 'Growth Teams · Agencies',
+    title: 'Creative Velocity Retainer & Agency Partner',
+    subtitle: 'Beat Meta & TikTok ad fatigue, or win pitches faster with white label spec films.',
+    bestFor: 'Performance marketing teams needing monthly creative drops and boutique agencies pitching new retainers.',
+    description:
+      'Plug directly into my agentic production engine for recurring ad variations, rapid hook testing, localization, and pitch ready concept films without expanding headcount.',
+    deliverables: [
+      'Monthly catalog to video drops & fresh hook variations',
+      'Consistent brand kit templates & packaging lock library',
+      'Fast spec commercials & mood films for agency pitches',
+      '1fps editorial QA & broadcast audio consistency every cycle',
+    ],
+    turnaround: 'Monthly retainer · Fixed cadence',
+  },
+  {
+    id: 'systems-advisory',
+    track: 'systems',
+    badge: 'Executive Leadership',
+    title: 'AI Strategy & Digital Transformation Advisory',
+    subtitle: 'Practical governance for leaders navigating AI safely and profitably.',
+    bestFor: 'Law firms, managing partners, founders, and service businesses moving from AI curiosity to accountable ROI.',
+    description:
+      'Clear, vendor neutral executive guidance rooted in real production systems: build vs buy decisions, workflow optimization, data privacy boundaries, and measurable ROI.',
+    deliverables: [
+      'Stack, workflow & manual bottleneck diagnostic',
+      'Build vs buy decision matrix & vendor evaluation',
+      'Data privacy, RBAC & human approval governance blueprint',
+      'Prioritised 90 day implementation & ROI roadmap',
+    ],
+    turnaround: '1 to 2 week diagnostic or retained advisory',
+  },
+  {
+    id: 'systems-sprint',
+    track: 'systems',
+    badge: '0 to Production',
+    title: 'AI Systems & Headless Build Sprint',
+    subtitle: 'Retrieval platforms, human gated agents, or headless web infrastructure shipped end to end.',
+    bestFor: 'Organizations ready to deploy production RAG systems, WhatsApp or vertical agents, or Next.js and Shopify platforms.',
+    description:
+      'One architect holding the whole surface: data model, Postgres RLS security, application engineering, structured search discovery (SEO/AEO), and clean team handoff.',
+    deliverables: [
+      'Commercial outcome & architecture spec agreed in Week 1',
+      'Working production software reviewed weekly with real data',
+      'Database level isolation (RLS) & automated evaluation tests',
+      'Edge deployment, event tracking & operational documentation',
+    ],
+    turnaround: '4 to 6 week fixed milestone sprint',
+  },
+  {
+    id: 'systems-retained',
+    track: 'systems',
+    badge: 'Ongoing Ownership',
+    title: 'Retained Architecture & AI Operations',
+    subtitle: 'Fractional systems architect for teams without an in house AI lead.',
+    bestFor: 'Growing firms running live AI agents, compliance platforms, or headless web stacks that must stay sharp.',
+    description:
+      'Continuous engineering direction, prompt regression evaluations, RLS security audits, search and AEO tuning, and shipping the next leverage point each month.',
+    deliverables: [
+      'Ongoing feature engineering & release oversight',
+      'Automated prompt and retrieval evaluation & drift monitoring',
+      'Database security audits & edge performance tuning',
+      'Direct strategic alignment on measurable operational ROI',
+    ],
+    turnaround: 'Monthly retainer',
+  },
+];
+
+export const BUYER_FAQS: FAQItem[] = [
+  {
+    id: 'faq-product-lock',
+    audience: 'Brands & Agencies',
+    question: 'Will my actual product packaging, logo, and typography stay accurate?',
+    answer:
+      'Yes. Every commercial starts with a strict Brand & Product Lock anchored to your real reference photography. Packaging geometry, wordmarks, label typography, and surface finishes are verified across multi angle studio stills and inspected at 1fps during motion assembly, so warped labels or melted text never reach a final cut.',
+  },
+  {
+    id: 'faq-anti-slop',
+    audience: 'Brands & Agencies',
+    question: 'How do you ensure commercials don’t look like generic “AI video”?',
+    answer:
+      'Generic AI video fails because of plastic lighting, uncanny motion, random five second cuts, and flat audio. I direct with real world cinema optics and tactile material physics, inspect every clip frame by frame to trim artifacts before they register, and finish with custom beat mapped music, tactile ASMR sound design, clean editorial typography, and broadcast loudness mastering.',
+  },
+  {
+    id: 'faq-turnaround',
+    audience: 'Brands & Agencies',
+    question: 'How fast is turnaround compared to a traditional production shoot?',
+    answer:
+      'Where a physical shoot takes 4 to 8 weeks and $30k to $150k+ across casting, location, studio, and post, my agentic production pipeline delivers a broadcast grade 30s commercial, studio packshot suite, and paid social cutdowns in days to two weeks at fixed outcome pricing.',
+  },
+  {
+    id: 'faq-formats',
+    audience: 'Brands & Agencies',
+    question: 'What exact deliverables and formats do we receive?',
+    answer:
+      'Commercial sprints deliver a broadcast mastered 16:9 hero film, paid social cutdowns in 9:16 (Reels, TikTok, Shorts) and 1:1, clean studio packshot stills for PDPs and print, and modular hook variations for ad testing. Explainer engagements include the 16:9 flagship film, companion 9:16 vertical shorts, and custom thumbnails.',
+  },
+  {
+    id: 'faq-governance',
+    audience: 'Systems & Advisory',
+    question: 'How do you handle data privacy and safety in enterprise AI & LegalTech builds?',
+    answer:
+      'Privacy and human oversight are architectural invariants, not policy slides. Multi tenant data separation is enforced inside PostgreSQL Row Level Security (RLS) so queries fail closed at the database layer, and agentic actions that affect clients or public channels are gated on the server behind explicit human approval.',
+  },
 ];
 
 export const BUILD_DECISIONS: BuildDecision[] = [
   {
-    id: 'decision-oreos',
+    id: 'decision-product-lock',
     number: '01',
-    title: 'Publishing must be strictly decoupled from AI generation.',
-    summary: 'Autonomous AI schedules risk brand reputation; server-enforced human approval gates guarantee safety without sacrificing velocity.',
-    quote: 'With OREoS, I made human approval an architectural invariant rather than a prompt suggestion. The AI Copilot drafts and formats for each channel, but the publishing queue is gated server-side behind an explicit review card. Nothing touches live social APIs without an authenticated human click.',
-    rationale: 'Relying on an LLM to decide when not to post is inherently unsafe. Decoupling generation from dispatch into a staged PostProxy gateway guarantees that even if a model hallucinates, zero unapproved payloads leave the tenant boundary.'
+    title: 'Brand safety is a pipeline invariant, never a hopeful prompt.',
+    summary: 'In both commercial film and AI software, control and verification separate luxury craft from disposable slop.',
+    quote:
+      'Whether locking the exact matte typography on a Mau Koffee can across camera angles or gating social publishing inside OREoS, I never leave brand equity to probabilistic chance. Anchored references, 1fps contact sheet audits, and human approval gates turn generative speed into studio grade reliability.',
+    rationale:
+      'Brands and law firms share the exact same fear about AI: one hallucinated claim or warped label erodes years of trust. Engineering deterministic checkpoints into the creative and software pipeline gives teams speed without surrendering taste or accountability.',
   },
   {
     id: 'decision-1',
     number: '02',
     title: 'Tenant isolation belongs in the database, not the application.',
-    summary: 'Data-layer isolation fails closed; application filters are one forgotten where clause away from a breach.',
-    quote: 'RegWatch holds filings for competing clients. I put separation in Postgres row level security with three roles rather than filtering in application code. A policy at the data layer fails closed.',
-    rationale: 'Application-level tenant filtering relies on developers remembering to append tenant IDs to every SQL or ORM call across every endpoint. Database RLS guarantees that Postgres itself refuses to return unauthorised rows, regardless of application logic bugs.'
+    summary: 'Data layer isolation fails closed; application filters are one forgotten where clause away from a breach.',
+    quote:
+      'RegWatch holds regulatory context for competing institutional clients inside MNL Advocates LLP. Putting separation into Postgres Row Level Security with role based access controls means the database itself refuses unauthorized reads regardless of application bugs.',
+    rationale:
+      'Application level filtering depends on every developer remembering tenant checks on every route. Enforcing isolation at the PostgreSQL policy layer guarantees fail closed privacy under real world compliance pressure.',
+  },
+  {
+    id: 'decision-oreos',
+    number: '03',
+    title: 'Human approval must be enforced at the server boundary.',
+    summary: 'Autonomous agents should draft, prepare, and qualify; humans should approve irreversible actions.',
+    quote:
+      'In OREoS and across every vertical agent I build for clinics, dealerships, and hospitality operators, consequential actions are gated on the server behind explicit human approval. The agent handles 90% of the friction while the operator holds 100% of the authority.',
+    rationale:
+      'Trustworthy AI adoption in service businesses fails when teams are asked to hand over blind autonomy. Decoupling drafting from execution delivers immediate operational leverage while preserving legal and reputational accountability.',
   },
   {
     id: 'decision-2',
-    number: '03',
+    number: '04',
     title: 'Narrow agents beat general assistants in production.',
-    summary: 'Single-job vertical agents can be benchmarked, corrected, and trusted with actual customers.',
-    quote: 'Every agent I have shipped does one job for one vertical. A booking agent for hosts, a triage agent for clinics, a stock and finance agent for dealerships. Narrow scope means you can define what correct looks like, test against it, and hand a business something it can trust.',
-    rationale: 'Broad AI assistants drift and hallucinate under real customer pressure. Scoping an agent to a single transactional domain allows every failure case to be written as an automated test executed on prompt updates.'
+    summary: 'Single job vertical agents can be evaluated, corrected, and trusted with real customers.',
+    quote:
+      'Every conversational agent I ship owns one clear operational job: triage for a clinic, stock and finance qualification for a dealership, or booking for a short stay host. Narrow scope lets you define exact correctness and write automated failure tests.',
+    rationale:
+      'Broad general purpose bots drift under edge cases. Tight domain boundaries turn unpredictable chat into measurable, auditable operations automation.',
   },
   {
     id: 'decision-3',
-    number: '04',
-    title: 'Headless was a search decision before it was a speed decision.',
-    summary: 'Control over edge rendering and structured data makes sites legible to AI answer engines.',
-    quote: 'Moving MNL to WordPress plus Next.js on Vercel was not about the stack being current. Editors keep an interface they already know, while the front end gains control over rendering, structured data and edge delivery. That control is what makes a site legible to answer engines rather than merely fast.',
-    rationale: 'Traditional CMS themes clutter HTML output with plugin bloat. Decoupling allows exact Schema.org entity graph injection, enabling answer engines (Perplexity, ChatGPT, Gemini) to parse and cite firm authority accurately.'
-  },
-  {
-    id: 'decision-4',
     number: '05',
-    title: 'In ecommerce, the supply chain is part of the software.',
-    summary: 'A storefront built on top of broken product and sizing decisions converts poorly regardless of design.',
-    quote: 'With FORMA I locked the supplier, the certification and the MOQ before designing a single screen, and rebuilt sizing around the customer rather than an inherited size chart. A storefront built on top of a broken product decision converts badly no matter how good the build is.',
-    rationale: 'Software cannot fix returns caused by inaccurate sizing or unvetted manufacturing. Locking supplier certifications (OEKO-TEX, S-Shaper) and tailoring fit models upfront establishes a foundation that software can scale cleanly.'
+    title: 'Headless architecture is a discovery decision before a speed decision.',
+    summary: 'Control over structured data and rendering makes authority legible to search and answer engines.',
+    quote:
+      'Migrating MNL Advocates LLP to headless WordPress plus Next.js on Vercel let editors keep a familiar workflow while giving the front end surgical control over Schema.org entity graphs, metadata, and edge performance.',
+    rationale:
+      'Modern buyers discover firms and brands through both traditional crawlers and AI answer engines. Clean semantic architecture compounds organic authority over years.',
   },
-  {
-    id: 'decision-agentic-coding',
-    number: '06',
-    title: 'Agentic Coding: The deterministic compiler harness beats prompt engineering.',
-    summary: 'Orchestrating Antigravity, Claude Code, and Codex daily requires strict planning-mode boundaries, AST-aware diffing, and zero-tolerance compiler feedback loops.',
-    quote: 'I use Antigravity, Claude Code, and Codex every single day, not as conversational chatbots, but as high-throughput, non-deterministic workers inside rigid, deterministic harnesses. The human architect defines invariants, schemas, and verification plans; the agents execute implementation in parallel. When an agent drifts, you do not argue with it in English; you feed it the compiler\'s raw exit code.',
-    rationale: 'Prompt engineering alone produces brittle hallucinations. Real leverage comes from harness architecture: compact context windows, AST-aware incremental editing, compiler validation (tsc, Vitest, cargo check), and decoupled subagent delegation. One engineer with an orchestrator harness can ship the surface area of a 10-person squad with higher conceptual integrity.'
-  }
 ];
 
 export const AGENT_BUILD_STEPS: AgentBuildStep[] = [
   {
     stepNumber: 1,
     title: 'Study Real Conversations First',
-    description: 'Find the conversation that already happens and read a hundred real customer messages before writing a single prompt or line of code.'
+    description: 'Read a hundred real customer messages and operational logs before designing a single prompt or workflow.',
   },
   {
     stepNumber: 2,
-    title: 'Define Narrow Job & Handoff Boundaries',
-    description: 'Define the narrow job and the exact point where the agent must hand off thread control to a human operator.'
+    title: 'Define Narrow Scope & Approval Gates',
+    description: 'Lock the exact job the agent owns and the exact boundary where human approval or handoff takes over.',
   },
   {
     stepNumber: 3,
-    title: 'Build Retrieval Before Personality',
-    description: 'Build retrieval infrastructure before tweaking tone. Wrong facts in a friendly voice are worse than no agent at all.'
+    title: 'Build Retrieval Before Tone',
+    description: 'Anchor responses in verified databases and filings first. Confident hallucinations destroy trust faster than slow replies.',
   },
   {
     stepNumber: 4,
-    title: 'Write Failure Cases as Automated Tests',
-    description: 'Write failure cases as automated tests, then execute them every single time a system prompt or context changes.'
+    title: 'Encode Failure Modes as Tests',
+    description: 'Turn every edge case into an automated regression check executed before any system prompt or pipeline change ships.',
   },
   {
     stepNumber: 5,
-    title: 'Ship Single-Channel & Measure Handoff Rate',
-    description: 'Ship to one channel, measure the human handoff rate, and only widen agent scope once the handoff rate falls.'
-  }
-];
-
-export const ENGAGEMENT_SHAPES: EngagementShape[] = [
-  {
-    id: 'shape-build-sprint',
-    title: 'Build Sprint',
-    subtitle: 'From nothing to live software in fixed milestones',
-    description: 'A defined product, RAG system, or storefront taken from zero to live deployment with fixed scope, timeline, and deliverables.',
-    deliverables: [
-      'Fixed-scope product architecture & data model',
-      'End-to-end engineering, front end, and edge deployment',
-      'Written documentation your internal team can operate',
-      'Event-tracking and production QA handoff'
-    ]
+    title: 'Ship Narrow & Measure ROI',
+    description: 'Launch on one meaningful channel, measure handoff rate and conversion lift, and expand only on proven signal.',
   },
-  {
-    id: 'shape-system-audit',
-    title: 'System Audit',
-    subtitle: 'A diagnostic review of stack & manual bottlenecks',
-    description: 'A comprehensive evaluation of an existing software stack, search visibility surface, and manual operational steps.',
-    deliverables: [
-      'Full technical debt & search visibility diagnostic',
-      'Identification of uncosted weekly manual workflows',
-      'Prioritised engineering roadmap you can execute without me',
-      'Architecture recommendations for database isolation & AI readiness'
-    ]
-  },
-  {
-    id: 'shape-retained-build',
-    title: 'Retained Build',
-    subtitle: 'Technical direction & ongoing infrastructure ownership',
-    description: 'Ongoing technical leadership and engineering ownership for growing teams without an in-house lead engineer.',
-    deliverables: [
-      'Continuous feature engineering & deployment oversight',
-      'AI pipeline evaluations & prompt regression testing',
-      'Infrastructure monitoring, RLS policy audits, and edge tuning',
-      'Direct strategic alignment on balance-sheet moving software'
-    ]
-  }
 ];
 
 export const SPRINT_WEEKS: SprintWeek[] = [
   {
-    phase: 'WEEK 01 / DEFINE',
-    title: 'Commercial Outcome Stated as a Number',
-    description: 'The commercial outcome stated as a number, not a feature list. Data model, integration surface, and the key metric agreed in writing before code exists.'
+    phase: 'WEEK 01 · DEFINE',
+    title: 'Outcome, Guardrails & Data Model Locked',
+    description:
+      'The commercial or operational outcome stated as a measurable target, not a bloated feature list. Architecture, data privacy rules, and success metrics agreed in writing.',
   },
   {
-    phase: 'WEEK 02 – 05 / BUILD',
-    title: 'Working Software Delivered Weekly',
-    description: 'Working software in front of you every week rather than a big reveal at the end. Real data early, because demo data hides every problem worth finding.'
+    phase: 'WEEKS 02 TO 05 · BUILD',
+    title: 'Working Software on Real Data Weekly',
+    description:
+      'Inspectable production builds every week rather than a surprise reveal at the end. Real catalogs, real filings, and real failure modes surfaced early.',
   },
   {
-    phase: 'WEEK 06 / HAND OVER',
-    title: 'Deployment, Event Tracking & Documentation',
-    description: 'Deployment, tracking wired to real events, and written documentation your team can run. If you need me afterwards, it should be for the next build, not to keep this one alive.'
-  }
+    phase: 'WEEK 06 · HAND OVER',
+    title: 'Deployment, Telemetry & Team Playbook',
+    description:
+      'Edge deployment, event tracking wired to real outcomes, and clear documentation your team can run independently.',
+  },
 ];
 
 export const SERVICES: Service[] = [
   {
     id: 'service-1',
     number: '01',
-    title: 'Agentic & LLM Systems',
-    description: 'Production-grade RAG pipelines and narrow vertical AI agents built with strict database isolation, automated prompt evaluations, and sub-30-second response latency.',
+    title: 'Brand Commercial Direction & Agentic Video Production',
+    description:
+      'Broadcast grade product commercials, locked studio packshots, and narrative explainer films built through an agentic editorial pipeline with high taste and zero AI slop.',
     deliverables: [
-      'RegWatch-grade semantic RAG pipelines (Voyage AI + Supabase pgvector)',
-      'Postgres Row Level Security (RLS) multi-tenant data isolation models',
-      'WhatsApp Business API & Claude API vertical conversational agents',
-      'Automated prompt regression testing & human handoff triggers'
-    ]
+      '15s to 30s hero commercials with exact product and label fidelity',
+      'Multi angle studio packshots & paid social cutdowns (16:9 / 9:16 / 1:1)',
+      'Narrative stick figure & cinematic ink explainer series',
+      '1fps artifact QA, custom score, ASMR SFX & broadcast loudness master',
+    ],
   },
   {
     id: 'service-2',
     number: '02',
-    title: 'Ecommerce: Design Through Build',
-    description: 'Custom Shopify storefronts and supply chain systems designed and built end-to-end as one surface: supplier vetting, sizing models, and conversion UX.',
+    title: 'AI Applications, Retrieval Systems & Human Gated Agents',
+    description:
+      'Production RAG platforms, multi tenant compliance systems, and narrow conversational agents engineered with Postgres RLS privacy and server enforced human approval.',
     deliverables: [
-      'Bespoke Shopify Liquid & Next.js storefront implementations',
-      'Supplier sourcing, MOQ negotiation, and sizing model architecture',
-      'Product data modeling, information architecture, and taxonomy',
-      'Conversion path optimization and upsell pipeline engineering'
-    ]
+      'End to end RAG platforms (Voyage AI, Supabase pgvector, Claude API)',
+      'PostgreSQL Row Level Security (RLS) & role based access control',
+      'WhatsApp Business API & operations automation for service businesses',
+      'Automated evaluation harnesses & explicit human approval workflows',
+    ],
   },
   {
     id: 'service-3',
     number: '03',
-    title: 'Web Infrastructure & Search (SEO / AEO)',
-    description: 'Headless migrations that decouple CMS backends behind Next.js on Vercel edge infrastructure, structuring practice areas and brand entities so site content reads cleanly to AI answer engines.',
+    title: 'Headless Web Infrastructure & Search Discovery (SEO / AEO)',
+    description:
+      'Decoupled CMS architectures on Next.js and Vercel Edge that combine subsecond performance with clean structured data legible to search and AI answer engines.',
     deliverables: [
-      'Headless WordPress to Next.js / Vercel edge network migrations',
-      'Answer Engine Optimization (AEO) & Schema.org entity structuring',
-      'DNS resolution, zero-downtime cutover, and 301 redirect mapping',
-      'Core Web Vitals sub-second page performance optimization'
-    ]
+      'Headless WordPress to Next.js / Vercel Edge migrations',
+      'Schema.org entity graphs & Answer Engine Optimization (AEO)',
+      'Zero downtime DNS cutover & redirect architecture',
+      'Custom single surface Shopify storefronts & conversion UX',
+    ],
   },
   {
     id: 'service-4',
     number: '04',
-    title: 'Productivity & Operating Systems',
-    description: 'Internal operational tooling built alongside client work: lead capture routing, automated sourcing sweeps, and event ops scaffolding.',
+    title: 'Executive AI & Digital Transformation Advisory',
+    description:
+      'Practical frameworks for managing partners, founders, and leadership teams adopting AI safely, responsibly, and with measurable ROI.',
     deliverables: [
-      'Automated lead generation sweeps across targeted markets',
-      'WeasyPrint document generation pipelines for executive briefs',
-      'Event ops scaffolding (run-of-show, briefing documents, contact routing)',
-      'Operational task operating hubs and automated workflow scripts'
-    ]
-  }
-];
-
-export const PROJECTS: Project[] = [
-  {
-    id: 'oreos-platform',
-    number: '01',
-    title: 'OREoS',
-    subtitle: 'The marketing workspace that already knows your business.',
-    category: 'Agentic & LLM Systems',
-    description: 'Autonomous catalog ingestion, cross-channel AI studio, and verified publishing behind tenant-isolated database row security. One-person codebase shipped daily.',
-    technologies: ['Next.js 14', 'PostgreSQL (Supabase RLS)', 'LLM Tool Calling', 'PostProxy OAuth', 'Vercel', 'Tailwind CSS'],
-    status: 'Live',
-    liveUrl: 'https://oreos.online'
+      'Build vs buy architecture & vendor evaluations',
+      'Workflow optimization & uncosted bottleneck diagnostics',
+      'Data privacy, governance & human approval operating policies',
+      'ROI instrumentation & executive implementation roadmaps',
+    ],
   },
-  {
-    id: 'regwatch-platform',
-    number: '02',
-    title: 'RegWatch Compliance SaaS',
-    subtitle: 'Multi-tenant regulatory intelligence platform covering CBK & ODPC filings.',
-    category: 'Agentic & LLM Systems',
-    description: 'Built inside MNL Advocates LLP to turn regulatory gazettes into instant, access-controlled semantic insight. Full retrieval pipeline (Voyage AI + Supabase pgvector) secured by a three-role row-level security model so client filings never cross boundaries.',
-    technologies: ['Next.js 14', 'Supabase (pgvector + RLS)', 'Voyage AI Embeddings', 'Anthropic Claude API', 'Vercel'],
-    status: 'Live',
-    liveUrl: 'https://my-portfolio-2-peach-two.vercel.app',
-    repoUrl: 'https://github.com/zacharyongeri/regwatch-rag'
-  },
-  {
-    id: 'vertical-agents',
-    number: '03',
-    title: 'Vertical AI Agents for SME Operators',
-    subtitle: 'Production WhatsApp and Claude API agents for clinics, dealerships, and hosts.',
-    category: 'Agentic & LLM Systems',
-    description: 'Deployed across Kenyan and US markets. Qualifies inbound leads in under 30 seconds with automatic handoff to human operators when out of depth. Narrowly scoped to booking, triage, or stock queries.',
-    technologies: ['WhatsApp Business API', 'Claude API', 'Node.js', 'PostgreSQL', 'Webhooks'],
-    status: 'Live'
-  },
-  {
-    id: 'forma-brand',
-    number: '04',
-    title: 'FORMA',
-    subtitle: 'DTC apparel brand founded and built from the sourcing layer up.',
-    category: 'Ecommerce, Design Through Build',
-    description: 'Supplier sourcing locked to S-Shaper (OEKO-TEX certified, 100-unit MOQ), sizing model rebuilt around East African hip proportions, plus full identity system (obsidian, cream, terracotta, nude) and Shopify storefront built before the first unit shipped.',
-    technologies: ['Shopify', 'S-Shaper Sourcing', 'Brand Identity System', 'Cormorant Garamond / DM Sans'],
-    status: 'In Development'
-  },
-  {
-    id: 'naisole-storefront',
-    number: '05',
-    title: 'Naisole Storefront',
-    subtitle: 'Shopify storefront, design and build executed as a single system.',
-    category: 'Ecommerce, Design Through Build',
-    description: 'Store designed and developed end-to-end: identity, information architecture, product data model, and conversion path treated as one system rather than four handoffs.',
-    technologies: ['Shopify Liquid', 'React', 'Tailwind CSS', 'Conversion UX'],
-    status: 'Live'
-  },
-  {
-    id: 'mnl-advocates-migration',
-    number: '06',
-    title: 'MNL Advocates LLP Platform Migration',
-    subtitle: 'Headless rebuild and search rearchitecture for top Nairobi firm.',
-    category: 'Web Infrastructure & Search',
-    description: 'Migrated web presence to WordPress CMS + Next.js front end on Vercel edge delivery. Rebuilt SEO and AEO from the ground up, structuring practice areas as entities legible to answer engines and search crawlers.',
-    technologies: ['Headless WordPress', 'Next.js 14', 'Vercel Edge Network', 'SEO / AEO Entity Schema'],
-    status: 'Live'
-  }
 ];
 
 export const EXPERIENCES: Experience[] = [
   {
-    id: 'exp-oreos',
-    period: 'Founder Build // Live in Production',
-    role: 'Founder & Full-Stack Systems Architect',
-    company: 'OREoS (oreos.online)',
-    description: 'Architecting and operating an autonomous marketing workspace that grounds AI campaigns in live merchant store data with human-in-the-loop publishing.',
-    bulletPoints: [
-      'Engineered autonomous website and catalog ingestion engine that indexes brand voice, typography, color palettes, and live SKU inventory in under two minutes.',
-      'Implemented strict multi-tenant isolation at the Postgres query execution layer via Row-Level Security (RLS) and isolated PostProxy OAuth credential gateway.',
-      'Designed server-enforced tool approval architecture (toolApproval: user-approval), preventing unreviewed AI drafts from reaching live social APIs across Instagram, TikTok, LinkedIn, and X.'
-    ]
-  },
-  {
-    id: 'exp-1',
+    id: 'exp-mnl',
     period: 'Present',
-    role: 'AI Associate & Product Builder',
+    role: 'AI & Digital Transformation Associate',
     company: 'MNL Advocates LLP',
-    description: 'Pioneering full-stack regulatory AI software, headless web infrastructure, and live event operations for a premier Nairobi law firm.',
+    location: 'Nairobi, Kenya',
+    description:
+      'Leading LegalTech innovation, AI application architecture, retrieval systems, and digital infrastructure for a premier Nairobi law firm.',
     bulletPoints: [
-      'Pitched, designed, and built RegWatch: end-to-end retrieval pipeline covering Central Bank of Kenya (CBK) and ODPC filings with a three-role Postgres RLS isolation model.',
-      'Migrated the firm to a headless WordPress, Next.js, and Vercel stack, rebuilding SEO and AEO from scratch so practice areas read cleanly to search crawlers and AI answer engines.',
-      'Owned the operational scaffolding, briefing documents, and WeasyPrint document generation pipeline for the Africa Leadership Circle across the Nairobi summit and Benin breakfast in Cotonou.'
-    ]
+      'Architected and built RegWatch, the firm’s end to end regulatory intelligence platform covering Central Bank of Kenya (CBK) and ODPC filings with database level role based access controls.',
+      'Led the migration of the firm’s website to a headless WordPress + Next.js architecture on Vercel Edge, strengthening structured data, SEO, and AI answer engine discovery.',
+      'Advises leadership and service business stakeholders on practical AI governance: build vs buy decisions, workflow optimization, data privacy, and measurable ROI.',
+    ],
   },
   {
-    id: 'exp-2',
-    period: 'Founder Build',
-    role: 'Founder & Brand Architect',
-    company: 'FORMA',
-    description: 'Building a direct-to-consumer apparel brand from the sourcing layer up, designing the full stack of the business before launch.',
+    id: 'exp-studio',
+    period: 'Commercial Studio',
+    role: 'AI Native Commercial Director & Creative Technologist',
+    company: 'Independent Commercial & Explainer Studio',
+    location: 'Global · Remote',
+    description:
+      'Directing broadcast grade DTC brand commercials and high retention narrative explainer films powered by a proprietary agentic production engine.',
     bulletPoints: [
-      'Vetted and locked S-Shaper as manufacturing partner with OEKO-TEX certification and a 100-unit minimum order quantity.',
-      'Rebuilt sizing models around East African hip body proportions rather than using an inherited size chart.',
-      'Designed the full visual identity system (obsidian, cream, terracotta, nude) and Shopify storefront architecture.'
-    ]
+      'Directed the Mau Koffee 30 second craft beverage commercial and studio packshot suite using strict product label lock, 1fps artifact audits, ASMR breath pocket scoring, and broadcast mastering.',
+      'Built an agentic narrative production pipeline shipping style locked cinematic ink and stick figure explainer episodes alongside 9:16 companion vertical shorts.',
+      'Helps DTC brands, SaaS founders, and creative agencies achieve studio grade creative velocity without $50k+ shoot timelines or generic AI artifacts.',
+    ],
   },
   {
-    id: 'exp-3',
+    id: 'exp-oreos',
+    period: 'Founder Build · Live',
+    role: 'Founder & Full Stack Systems Architect',
+    company: 'OREoS (oreos.online)',
+    location: 'Live in Production',
+    description:
+      'Designed, built, and operates a multi tenant marketing workspace grounded in live merchant store data with server enforced human approval.',
+    bulletPoints: [
+      'Engineered an autonomous website and catalog grounding engine extracting brand voice, typography, palettes, and live SKUs in under two minutes.',
+      'Enforced multi tenant isolation at the PostgreSQL query layer via Row Level Security (RLS) and isolated PostProxy OAuth social dispatch.',
+      'Built server enforced tool approval gates ensuring zero unreviewed AI copy reaches Instagram, TikTok, LinkedIn, or X.',
+    ],
+  },
+  {
+    id: 'exp-vertical',
     period: 'Production Deployments',
-    role: 'AI Systems & Ecommerce Architect',
-    company: 'Vertical AI Agents & Independent Builds',
-    description: 'Building narrow AI agents and custom Shopify storefronts for clients across Kenyan and United States markets.',
+    role: 'AI Systems Engineer & Commerce Architect',
+    company: 'Vertical Agents, FORMA & Naisole',
+    location: 'Kenya & United States',
+    description:
+      'Delivering conversational AI agents, operations automation, and end to end DTC commerce builds for clinics, dealerships, hospitality, and retail brands.',
     bulletPoints: [
-      'Deployed conversational agents on WhatsApp Business API and Claude API that qualify inbound leads in under 30 seconds with automatic human handoff.',
-      'Designed and developed the Naisole Shopify storefront end-to-end, treating identity, product data model, and conversion path as one system.',
-      'Operated internal lead capture routing and automated scheduled lead generation sweeps across targeted ecommerce markets.'
-    ]
+      'Shipped WhatsApp Business API and Claude conversational agents qualifying leads in under 30 seconds for clinics, vehicle dealerships, and short stay hospitality with explicit human approval gates.',
+      'Founded FORMA from certified supplier vetting (100 MOQ) and East African proportion modelling through visual identity and Shopify architecture; built Naisole end to end.',
+    ],
   },
-  {
-    id: 'exp-4',
-    period: 'Education & Location',
-    role: 'AI Native Software Developer',
-    company: 'University of Nairobi (Education) // Nairobi, Kenya',
-    description: 'Operating remote from Nairobi, UTC+3, holding overlap open for European, United States, and Asia Pacific working hours.',
-    bulletPoints: [
-      'Education: University of Nairobi.',
-      'Domains shipped in: Autonomous marketing workspaces (OREoS), legal and regulatory compliance (RegWatch), DTC apparel & ecommerce (FORMA / Naisole), healthcare clinics, vehicle dealerships, short stay hospitality, professional services.',
-      'Stack mastery: Next.js 14, React, TypeScript, Claude API, Voyage AI, Supabase pgvector, Postgres RLS, PostProxy OAuth, Tailwind, Vercel, Shopify.',
-      'Agentic Orchestration: Daily expert-level orchestration of Google Antigravity, Claude Code, and OpenAI Codex inside deterministic compiler harnesses for whole-surface engineering.'
-    ]
-  }
 ];
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    id: 'skills-1',
-    category: 'AI & AGENTIC SYSTEMS',
+    id: 'skills-ai',
+    category: 'AI & Agentic Systems',
     skills: [
-      'Agentic Coding (Antigravity, Claude Code, Codex)',
-      'Multi-Agent Harness Orchestration',
-      'Claude API & Gemini SDKs',
-      'Voyage AI Embeddings',
-      'Supabase pgvector & RLS',
-      'RAG Pipeline Architecture',
-      'Deterministic Evals & AST Linters'
-    ]
+      'Retrieval Augmented Generation (RAG)',
+      'Anthropic Claude & Google Gemini APIs',
+      'Voyage AI & Supabase pgvector',
+      'Human Approval Tool Governance',
+      'Automated Evals & Regression Harnesses',
+      'Agentic Coding Orchestration',
+    ],
   },
   {
-    id: 'skills-2',
-    category: 'APPLICATION & BACKEND',
+    id: 'skills-creative',
+    category: 'Commercial Direction & Video',
     skills: [
-      'Next.js 14 App Router',
-      'React & TypeScript',
-      'Node.js & Async Tooling',
-      'Supabase & PostgreSQL',
-      'Row Level Security (RLS)',
-      'Tailwind CSS'
-    ]
+      'Brand Commercial Direction',
+      'Product Locked AI Cinematography',
+      'Narrative & Stick Figure Explainers',
+      'Agentic Video & Editorial Pipelines',
+      '1fps Artifact QA & Cinema Pacing',
+      'Custom Scoring, ASMR & Broadcast Master',
+    ],
   },
   {
-    id: 'skills-3',
-    category: 'COMMERCE & INFRASTRUCTURE',
+    id: 'skills-fullstack',
+    category: 'Full Stack & Data Infrastructure',
     skills: [
-      'Custom Shopify Storefronts',
-      'Product Data Modelling',
-      'Supplier Sourcing & Sizing',
-      'Vercel Edge Network',
-      'Headless WordPress CMS',
-      'Core Web Vitals & GA4'
-    ]
+      'Next.js, React & TypeScript',
+      'PostgreSQL, Supabase & RLS / RBAC',
+      'Headless WordPress & Vercel Edge',
+      'Data Modelling & API Integrations',
+      'Schema.org, SEO & Answer Engine Opt.',
+      'Custom Shopify & Commerce UX',
+    ],
   },
   {
-    id: 'skills-4',
-    category: 'SEARCH & INTEGRATIONS',
+    id: 'skills-advisory',
+    category: 'Strategy & Executive Advisory',
     skills: [
-      'Answer Engine Opt. (AEO)',
-      'Schema.org Entity Graphs',
-      'Search Console Optimization',
-      'WhatsApp Business API',
-      'Webhooks & Event Triggers',
-      'Scheduled Sourcing Sweeps'
-    ]
-  }
+      'Build vs Buy Technology Decisions',
+      'AI Governance & Data Privacy',
+      'LegalTech & Regulatory Workflows',
+      'Workflow Optimization & ROI Modelling',
+      'Economics & Statistical Analysis',
+      'Brand Safety & Creative Velocity',
+    ],
+  },
 ];
 
 export const BOOKS: Book[] = [
@@ -510,10 +787,12 @@ export const BOOKS: Book[] = [
     author: 'Donella H. Meadows',
     year: 2008,
     category: 'Systems & Cybernetics',
-    verdict: 'The definitive text on stocks, flows, and delay. Most software engineers fail because they optimize individual components rather than observing feedback latency.',
-    impactOnCode: 'Directly dictates OREoS\'s decoupled human approval queue: feedback delay is an architectural invariant that stabilizes the system rather than latency to artificially remove.',
+    verdict:
+      'The definitive text on stocks, flows, and delay. Most teams fail because they optimize isolated components rather than observing feedback latency.',
+    impactOnCode:
+      'Directly shapes human approval queues in OREoS and our 1fps editorial QA gate: deliberate review checkpoints stabilize quality rather than slowing velocity.',
     keyAxiom: 'You cannot understand or govern a system by optimizing the parts in isolation.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-2',
@@ -521,10 +800,12 @@ export const BOOKS: Book[] = [
     author: 'John Gall',
     year: 1975,
     category: 'Systems & Cybernetics',
-    verdict: 'Gall\'s Law is the most unforgiving axiom in computer science: a complex system that works is invariably found to have evolved from a simple system that worked.',
-    impactOnCode: 'Why I refuse to build all-in-one general AI assistants. I ship narrow vertical agents (1 channel, 1 transaction) and only widen surface area once handoff rates fall below 5%.',
+    verdict:
+      "Gall's Law is the most unforgiving axiom in engineering: a complex system that works is invariably found to have evolved from a simple system that worked.",
+    impactOnCode:
+      'Why I refuse to ship bloated all in one bots. Ship one narrow vertical agent or one tight 30s product spot, measure performance, and expand from proven ground.',
     keyAxiom: 'A complex system designed from scratch never works and cannot be patched up to make it work.',
-    status: 'Deep Re-read'
+    status: 'Deep Reread',
   },
   {
     id: 'book-3',
@@ -532,10 +813,12 @@ export const BOOKS: Book[] = [
     author: 'Nassim Nicholas Taleb',
     year: 2012,
     category: 'Risk & Markets',
-    verdict: 'The antidote to fragile corporate engineering. Systems must not merely resist shock; they must possess convex payoffs with bounded downside.',
-    impactOnCode: 'Why data-layer isolation lives at Postgres RLS instead of application logic: application filters have fragile downside risk; database RLS policies fail closed.',
+    verdict:
+      'The antidote to fragile corporate engineering. Good architecture bounds downside strictly while keeping upside open.',
+    impactOnCode:
+      'Why tenant isolation sits inside Postgres RLS rather than application memory: database policies fail closed under failure.',
     keyAxiom: 'Wind extinguishes a candle and energizes fire. You want to be the fire and wish for the wind.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-4',
@@ -543,10 +826,12 @@ export const BOOKS: Book[] = [
     author: 'Martin Heidegger',
     year: 1954,
     category: 'Philosophy & Mind',
-    verdict: 'Heidegger foresaw that technology is not a neutral collection of machines, but an ontological framing (Gestell) that turns nature and human attention into standing reserve.',
-    impactOnCode: 'Informed my writing on Kenya\'s 2026 AI Policy: sovereign compute is geopolitical territory and energy physics, not a cloud subscription abstraction.',
+    verdict:
+      'Heidegger saw that technology is never a neutral instrument; it reshapes how organizations frame reality, attention, and sovereignty.',
+    impactOnCode:
+      'Anchors my essays on sovereign compute infrastructure and responsible AI adoption in legal and service organizations.',
     keyAxiom: 'Technology is an ordering of reality, not merely an instrument.',
-    status: 'Deep Re-read'
+    status: 'Deep Reread',
   },
   {
     id: 'book-5',
@@ -554,10 +839,12 @@ export const BOOKS: Book[] = [
     author: 'John Ousterhout',
     year: 2018,
     category: 'Software Craft',
-    verdict: 'The sharpest contemporary guide to software complexity. Deep modules (simple interface, powerful internal mechanics) crush shallow layered abstractions.',
-    impactOnCode: 'Guides every TypeScript module and domain interface: expose narrow, self-evident APIs while keeping internal state machines deep and unified.',
+    verdict:
+      'The sharpest modern guide to software complexity. Deep modules with simple interfaces hiding real power beat fragmented abstractions.',
+    impactOnCode:
+      'Guides every TypeScript domain layer and production pipeline: clean boundaries outside, deep reliability inside.',
     keyAxiom: 'Complexity is incremental: it is caused by obscure dependencies and cognitive clutter.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-6',
@@ -565,43 +852,51 @@ export const BOOKS: Book[] = [
     author: 'Andrew S. Grove',
     year: 1983,
     category: 'Software Craft',
-    verdict: 'Grove treats engineering organizations and software systems as black-box manufacturing lines governed by limiting steps, output indicators, and managerial leverage.',
-    impactOnCode: 'Every line of code is measured by leverage: does it remove an uncosted weekly manual bottleneck, or is it decorative vanity?',
-    keyAxiom: 'A builder\'s output is the output of the entire operating surface under their influence.',
-    status: 'Deep Re-read'
+    verdict:
+      'Treats teams and systems as production lines governed by limiting steps, leverage, and verifiable indicators.',
+    impactOnCode:
+      'Every engineering or creative engagement starts by identifying the limiting bottleneck, whether manual legal search or ad creative fatigue.',
+    keyAxiom: "A builder's output is the output of the entire operating surface under their influence.",
+    status: 'Deep Reread',
   },
   {
     id: 'book-7',
-    title: 'The Mind\'s I: Fantasies on Self & Soul',
+    title: "The Mind's I: Fantasies on Self & Soul",
     author: 'Douglas Hofstadter & Daniel Dennett',
     year: 1981,
     category: 'Philosophy & Mind',
-    verdict: 'An extraordinary dissection of consciousness, recursion, and identity. Anticipated the philosophical hazards of statistical semantic mimicry decades before modern LLMs.',
-    impactOnCode: 'Why I never confuse fluent conversational syntax with semantic reasoning. Vector retrieval grounded in hard legal filings must always precede voice tone.',
+    verdict:
+      'Anticipated the illusion of fluent statistical mimicry decades before large language models arrived.',
+    impactOnCode:
+      'Why retrieval grounded in real CBK/ODPC statutes always precedes conversational tone in my LegalTech systems.',
     keyAxiom: 'Syntax does not equal semantics; conversational fluency is not reasoning.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-8',
-    title: 'Poor Charlie\'s Almanack',
+    title: "Poor Charlie's Almanack",
     author: 'Charles T. Munger',
     year: 2005,
     category: 'Risk & Markets',
-    verdict: 'The gold standard for multidisciplinary mental models and cognitive bias inversion. The best way to achieve reliability is by relentlessly avoiding stupidity.',
-    impactOnCode: 'Before writing architecture: list every failure mode (hallucinations, sizing returns, query leaks, DNS timeouts), then design backward from total elimination.',
+    verdict:
+      'The gold standard for inversion and multidisciplinary reasoning across economics, psychology, and systems.',
+    impactOnCode:
+      'Before writing architecture or storyboards: invert. List every failure mode (warped labels, query leaks, sizing returns) and engineer them out upfront.',
     keyAxiom: 'Invert, always invert: turn a situation backward to see where disaster hides.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-9',
-    title: 'The Mythical Man-Month',
+    title: 'The Mythical Man Month',
     author: 'Frederick P. Brooks Jr.',
     year: 1975,
     category: 'Software Craft',
-    verdict: 'Conceptual integrity is the single most critical factor in software success. One architect holding the whole surface outperforms fragmented committees.',
-    impactOnCode: 'The philosophical anchor of "One Person, Whole Surface": identity, data model, checkout path, and server routing designed together leave zero seam friction.',
+    verdict:
+      'Conceptual integrity is the decisive factor in great software and great brand systems alike.',
+    impactOnCode:
+      'Why one director architect holding story, design, data model, and deployment produces cleaner seams than fragmented agency handoffs.',
     keyAxiom: 'Conceptual integrity is the most important consideration in system design.',
-    status: 'Foundational'
+    status: 'Foundational',
   },
   {
     id: 'book-10',
@@ -609,10 +904,12 @@ export const BOOKS: Book[] = [
     author: 'Benoît B. Mandelbrot',
     year: 2004,
     category: 'Risk & Markets',
-    verdict: 'Completely demolishes mild Gaussian bell-curve assumptions in networked phenomena. Fat tails, power laws, and bursty clustering rule real-world traffic.',
-    impactOnCode: 'Directly shapes webhook ingestion pipelines and rate limiters: engineer for clustered power-law bursts rather than smooth averages.',
+    verdict:
+      'Demolishes mild Gaussian assumptions in real networked systems. Fat tails and clustered bursts govern real traffic and risk.',
+    impactOnCode:
+      'Shapes webhook ingestion, rate limiting, and executive risk modelling: design for tail events, not calm averages.',
     keyAxiom: 'Extreme variance is the structural norm, not the statistical exception.',
-    status: 'Deep Re-read'
+    status: 'Deep Reread',
   },
   {
     id: 'book-11',
@@ -620,10 +917,12 @@ export const BOOKS: Book[] = [
     author: 'Marcus Aurelius',
     year: 180,
     category: 'Philosophy & Mind',
-    verdict: 'A personal notebook on radical accountability and emotional composure under pressure. Focus exclusively on variables within your locus of architectural control.',
-    impactOnCode: 'Failsafe error boundaries and graceful degradation: systems must expect upstream provider crashes and handle them with calm, deterministic state recovery.',
+    verdict:
+      'A private manual on composure, clarity, and radical accountability under pressure.',
+    impactOnCode:
+      'Failsafe error boundaries, calm operational handoffs, and designing systems that degrade gracefully when upstream providers falter.',
     keyAxiom: 'The impediment to action advances action. What stands in the way becomes the way.',
-    status: 'Deep Re-read'
+    status: 'Deep Reread',
   },
   {
     id: 'book-12',
@@ -631,10 +930,11 @@ export const BOOKS: Book[] = [
     author: 'Don Norman',
     year: 1988,
     category: 'Systems & Cybernetics',
-    verdict: 'A rigorous thesis on affordances, signifiers, and feedback loops. If an operator commits a catastrophic blunder, the system\'s affordance model is to blame.',
-    impactOnCode: 'Why destructive social dispatches in OREoS cannot be triggered via implicit prompts. The interface requires an unambiguous, authenticated review card affordance.',
+    verdict:
+      'A timeless thesis on affordances, signifiers, and human centered guardrails. When operators make mistakes, blame the interface.',
+    impactOnCode:
+      'Why irreversible actions in OREoS and enterprise agents require unambiguous review affordances rather than hidden triggers.',
     keyAxiom: 'Rule out human catastrophe by eliminating ambiguous system affordances.',
-    status: 'Reference'
-  }
+    status: 'Reference',
+  },
 ];
-

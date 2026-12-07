@@ -3,24 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Clock, Calendar, ArrowLeft, Share2, Check, ExternalLink } from 'lucide-react';
-import { ReactNode } from 'react';
 import { loadWritingPieces } from '../lib/writing';
 import NotFoundPage from './NotFoundPage';
 
 function renderInline(text: string): ReactNode {
-  // Regex to split on markdown inline tokens:
-  // [text](url), **bold**, `code`, *italic*
   const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, i) => {
     if (!part) return null;
 
-    // Link: [text](url)
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       return (
@@ -29,14 +24,13 @@ function renderInline(text: string): ReactNode {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-brand-accent underline underline-offset-2 hover:text-brand-dark transition-colors font-medium"
+          className="text-brand-accent underline underline-offset-4 decoration-brand-accent/40 hover:decoration-brand-accent transition-colors font-medium"
         >
           {linkMatch[1]}
         </a>
       );
     }
 
-    // Bold: **text**
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
         <strong key={i} className="font-semibold text-brand-dark">
@@ -45,19 +39,17 @@ function renderInline(text: string): ReactNode {
       );
     }
 
-    // Code: `code`
     if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 font-mono text-xs bg-brand-dark/10 text-brand-dark sharp-edge border border-brand-dark/15"
+          className="px-1.5 py-0.5 rounded font-mono text-[13px] bg-brand-subtle text-brand-dark border border-brand-line"
         >
           {part.slice(1, -1)}
         </code>
       );
     }
 
-    // Italic: *text*
     if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
       return (
         <em key={i} className="italic text-brand-dark/95">
@@ -89,15 +81,13 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
   let i = 0;
 
   while (i < lines.length) {
-    const line = lines[i];
-    const trimmed = line.trim();
+    const trimmed = lines[i].trim();
 
     if (!trimmed) {
       i++;
       continue;
     }
 
-    // Code block
     if (trimmed.startsWith('```')) {
       const lang = trimmed.slice(3).trim();
       const codeLines: string[] = [];
@@ -106,19 +96,17 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
         codeLines.push(lines[i]);
         i++;
       }
-      if (i < lines.length) i++; // consume closing ```
+      if (i < lines.length) i++;
       blocks.push({ type: 'code', lang, code: codeLines.join('\n') });
       continue;
     }
 
-    // Horizontal rule
     if (trimmed === '---' || trimmed === '***' || trimmed === '___') {
       blocks.push({ type: 'hr' });
       i++;
       continue;
     }
 
-    // Headers
     if (trimmed.startsWith('# ')) {
       blocks.push({ type: 'h1', text: trimmed.slice(2).trim() });
       i++;
@@ -140,7 +128,6 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
       continue;
     }
 
-    // Standalone Image
     const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       blocks.push({ type: 'image', alt: imgMatch[1], src: imgMatch[2] });
@@ -148,7 +135,6 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
       continue;
     }
 
-    // Table
     if (trimmed.startsWith('|')) {
       const tableLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) {
@@ -167,7 +153,6 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
       continue;
     }
 
-    // Blockquote
     if (trimmed.startsWith('>')) {
       const bqLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -178,7 +163,6 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
       continue;
     }
 
-    // List: unordered (- or *) or ordered (1.)
     const isUnordered = /^[-*]\s+/.test(trimmed);
     const isOrdered = /^\d+\.\s+/.test(trimmed);
     if (isUnordered || isOrdered) {
@@ -202,7 +186,6 @@ function parseMarkdownBlocks(rawContent: string): MarkdownBlock[] {
       continue;
     }
 
-    // Paragraph: collect lines until blank line or special block starts
     const pLines: string[] = [];
     while (i < lines.length) {
       const cur = lines[i].trim();
@@ -254,8 +237,8 @@ export default function ArticlePage() {
           url: shareUrl,
         });
         return;
-      } catch (err) {
-        // Fallback to clipboard copy
+      } catch {
+        // Fallback to clipboard
       }
     }
     await navigator.clipboard.writeText(shareUrl);
@@ -266,125 +249,117 @@ export default function ArticlePage() {
   const parsedBlocks = article.content ? parseMarkdownBlocks(article.content) : [];
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full max-w-3xl mx-auto px-6 md:px-12 pt-32 md:pt-40 pb-24"
+    <article
+      className="w-full max-w-3xl mx-auto px-6 md:px-10 pt-28 md:pt-36 pb-24"
       id={`article-page-${article.slug}`}
     >
       {/* Top Bar */}
-      <div className="flex justify-between items-center mb-8 pb-4 border-b border-brand-dark/15">
+      <div className="flex justify-between items-center mb-10 pb-4 border-b border-brand-line">
         <Link
           to="/writing"
-          className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-brand-muted hover:text-brand-dark transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-dark transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Back to Articles</span>
+          <span>Back to Writing</span>
         </Link>
 
         <button
+          type="button"
           onClick={handleShare}
-          className="p-1.5 text-brand-dark border border-brand-dark/20 hover:border-brand-accent hover:text-brand-accent bg-brand-surface sharp-edge transition-all cursor-pointer flex items-center gap-1.5 font-mono text-[10px] uppercase font-bold"
-          title="Share article"
+          className="inline-flex items-center gap-1.5 rounded-full border border-brand-line hover:border-brand-line-strong px-3.5 py-1.5 text-xs font-medium text-brand-dark transition-colors cursor-pointer"
         >
-          {copied ? <Check size={12} className="text-green-600" /> : <Share2 size={12} />}
+          {copied ? <Check size={13} className="text-brand-accent" /> : <Share2 size={13} />}
           <span>{copied ? 'Link Copied' : 'Share'}</span>
         </button>
       </div>
 
-      {/* Header Metadata */}
-      <div className="space-y-4 border-b border-brand-dark/15 pb-6 mb-8">
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase font-bold">
-          <span className="px-2 py-0.5 border border-brand-accent/30 bg-brand-accent/5 text-brand-accent sharp-edge">
+      {/* Article Header */}
+      <header className="space-y-4 pb-8 mb-10 border-b border-brand-line">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-brand-muted">
+          <span className="text-brand-accent uppercase tracking-[0.08em] font-medium">
             {article.category || article.type}
           </span>
           {article.date && (
-            <span className="text-brand-muted flex items-center gap-1">
-              <Calendar size={10} />
+            <span className="inline-flex items-center gap-1">
+              <Calendar size={11} />
               {article.date}
             </span>
           )}
           {article.readTime && (
-            <span className="text-brand-muted flex items-center gap-1">
-              <Clock size={10} />
+            <span className="inline-flex items-center gap-1">
+              <Clock size={11} />
               {article.readTime}
             </span>
           )}
         </div>
 
-        <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-brand-dark leading-tight">
+        <h1 className="font-editorial text-3xl sm:text-4xl md:text-[46px] font-normal tracking-[-0.025em] text-brand-dark leading-[1.1]">
           {article.title}
         </h1>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div className="font-mono text-xs text-brand-muted">
-            // Published by {article.venue || 'Zachary Ongeri'}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-xs text-brand-muted">
+            By Zachary Ongeri · {article.venue || 'Field Notes'}
+          </p>
           {article.url && (
             <a
               href={article.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase font-bold text-brand-accent hover:underline border border-brand-accent/30 bg-brand-accent/5 px-2.5 py-1 sharp-edge"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-dark transition-colors"
             >
               <span>Original on {article.venue || 'Publication'}</span>
-              <ExternalLink size={11} />
+              <ExternalLink size={12} />
             </a>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Markdown Body Renderer */}
-      <div className="space-y-6 text-sm md:text-base leading-relaxed text-brand-dark/90 font-sans">
+      {/* Body */}
+      <div className="space-y-6 text-[15.5px] md:text-[16.5px] leading-[1.78] text-brand-dark/90">
         {parsedBlocks.length > 0 ? (
           parsedBlocks.map((block, idx) => {
             switch (block.type) {
               case 'hr':
-                return <hr key={idx} className="my-8 border-brand-dark/15" />;
+                return <hr key={idx} className="my-10 border-brand-line" />;
 
               case 'h1':
                 return (
-                  <h1 key={idx} className="font-serif text-2xl md:text-3xl font-bold text-brand-dark pt-6 pb-2 leading-tight">
+                  <h2 key={idx} className="font-editorial text-3xl font-normal text-brand-dark pt-6 leading-tight">
                     {renderInline(block.text)}
-                  </h1>
+                  </h2>
                 );
 
               case 'h2':
                 return (
-                  <h2 key={idx} className="font-serif text-xl md:text-2xl font-bold text-brand-dark pt-6 pb-2 border-b border-brand-dark/10 leading-snug">
+                  <h2 key={idx} className="font-editorial text-2xl sm:text-[28px] font-normal text-brand-dark pt-8 pb-2 border-b border-brand-line leading-snug">
                     {renderInline(block.text)}
                   </h2>
                 );
 
               case 'h3':
                 return (
-                  <h3 key={idx} className="font-serif text-lg font-bold text-brand-dark pt-4 pb-1 leading-snug">
+                  <h3 key={idx} className="font-editorial text-xl font-medium text-brand-dark pt-5 leading-snug">
                     {renderInline(block.text)}
                   </h3>
                 );
 
               case 'h4':
                 return (
-                  <h4 key={idx} className="font-serif text-base font-bold text-brand-dark pt-3 pb-1">
+                  <h4 key={idx} className="text-base font-semibold text-brand-dark pt-3">
                     {renderInline(block.text)}
                   </h4>
                 );
 
               case 'image':
                 return (
-                  <figure key={idx} className="my-8 space-y-2">
-                    <div className="overflow-hidden border border-brand-dark/15 bg-brand-surface sharp-edge shadow-sm">
-                      <img
-                        src={block.src}
-                        alt={block.alt}
-                        className="w-full h-auto object-cover"
-                        loading="lazy"
-                      />
+                  <figure key={idx} className="my-8 space-y-2.5">
+                    <div className="rounded-xl overflow-hidden border border-brand-line bg-brand-surface">
+                      <img src={block.src} alt={block.alt} className="w-full h-auto object-cover" loading="lazy" />
                     </div>
                     {block.alt && (
-                      <figcaption className="font-mono text-[10px] uppercase tracking-wider text-brand-muted text-center">
-                        // {block.alt}
+                      <figcaption className="font-mono text-[11px] text-brand-muted text-center">
+                        {block.alt}
                       </figcaption>
                     )}
                   </figure>
@@ -392,20 +367,20 @@ export default function ArticlePage() {
 
               case 'table':
                 return (
-                  <div key={idx} className="my-8 overflow-x-auto border border-brand-dark/15 bg-brand-surface sharp-edge shadow-sm">
-                    <table className="w-full text-left font-sans text-xs md:text-sm border-collapse">
-                      <thead className="bg-brand-dark/5 border-b border-brand-dark/15">
+                  <div key={idx} className="my-8 overflow-x-auto rounded-xl border border-brand-line bg-brand-surface">
+                    <table className="w-full text-left text-xs md:text-sm border-collapse">
+                      <thead className="bg-brand-subtle border-b border-brand-line">
                         <tr>
                           {block.headers.map((cell, cIdx) => (
-                            <th key={cIdx} className="p-3.5 font-mono text-[11px] uppercase tracking-wider font-bold text-brand-dark whitespace-nowrap">
+                            <th key={cIdx} className="p-3.5 font-mono text-[11px] uppercase tracking-wider font-medium text-brand-dark whitespace-nowrap">
                               {renderInline(cell)}
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-brand-dark/10">
+                      <tbody className="divide-y divide-brand-line">
                         {block.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-brand-dark/[0.02] transition-colors">
+                          <tr key={rIdx}>
                             {row.map((cell, cIdx) => (
                               <td key={cIdx} className="p-3.5 text-brand-dark/90 leading-relaxed">
                                 {renderInline(cell)}
@@ -420,21 +395,20 @@ export default function ArticlePage() {
 
               case 'blockquote':
                 return (
-                  <blockquote key={idx} className="font-serif text-base md:text-lg italic border-l-2 border-brand-accent pl-4 py-2 my-4 bg-brand-accent/5 text-brand-dark">
+                  <blockquote key={idx} className="font-editorial italic text-lg md:text-xl border-l-2 border-brand-accent pl-5 py-1 my-6 text-brand-dark/90">
                     {renderInline(block.text.replace(/^"/, '').replace(/"$/, ''))}
                   </blockquote>
                 );
 
               case 'code':
                 return (
-                  <div key={idx} className="my-6 border border-brand-dark/20 sharp-edge overflow-hidden shadow-sm">
+                  <div key={idx} className="my-6 rounded-xl border border-brand-line overflow-hidden bg-[#111315] text-[#F2F3F0]">
                     {block.lang && (
-                      <div className="px-4 py-1.5 bg-brand-dark/95 text-brand-bg/70 border-b border-brand-bg/10 font-mono text-[10px] uppercase tracking-wider flex justify-between items-center">
-                        <span>{block.lang}</span>
-                        <span className="text-[9px] opacity-60">RAW // CODE</span>
+                      <div className="px-4 py-2 border-b border-white/10 font-mono text-[10.5px] uppercase tracking-wider text-white/60">
+                        {block.lang}
                       </div>
                     )}
-                    <pre className="p-4 bg-brand-dark text-brand-bg font-mono text-xs overflow-x-auto leading-relaxed">
+                    <pre className="p-4 font-mono text-xs overflow-x-auto leading-relaxed">
                       <code>{block.code}</code>
                     </pre>
                   </div>
@@ -445,9 +419,7 @@ export default function ArticlePage() {
                 return (
                   <Tag
                     key={idx}
-                    className={`space-y-2 pl-6 font-sans text-sm md:text-base leading-relaxed ${
-                      block.ordered ? 'list-decimal' : 'list-disc'
-                    }`}
+                    className={`space-y-2 pl-6 ${block.ordered ? 'list-decimal' : 'list-disc'}`}
                   >
                     {block.items.map((item, itemIdx) => (
                       <li key={itemIdx} className="leading-relaxed">
@@ -461,37 +433,32 @@ export default function ArticlePage() {
               case 'p':
               default:
                 return (
-                  <p key={idx} className="leading-relaxed">
+                  <p key={idx} className="leading-[1.78]">
                     {renderInline(block.text)}
                   </p>
                 );
             }
           })
         ) : (
-          <p className="font-serif text-base italic text-brand-muted">{article.blurb}</p>
+          <p className="font-editorial italic text-lg text-brand-muted">{article.blurb}</p>
         )}
       </div>
 
-      {/* Bottom Share & Action Bar */}
-      <div className="p-6 border border-brand-dark/15 bg-brand-surface sharp-edge flex flex-col sm:flex-row justify-between items-center gap-4 my-8">
-        <div className="space-y-1 text-center sm:text-left">
-          <span className="font-mono text-[10px] uppercase font-bold text-brand-accent">ENJOYED THIS PIECE?</span>
-          <p className="font-sans text-xs text-brand-muted">Share with engineers and infrastructure builders.</p>
+      {/* Share Footer */}
+      <div className="mt-14 pt-8 border-t border-brand-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <p className="font-editorial text-xl text-brand-dark">Found this useful?</p>
+          <p className="text-xs text-brand-muted">Share it with engineers, founders, or creative directors.</p>
         </div>
         <button
+          type="button"
           onClick={handleShare}
-          className="px-5 py-2.5 bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-brand-dark font-mono text-xs uppercase tracking-wider font-bold sharp-edge transition-colors cursor-pointer flex items-center gap-2"
+          className="inline-flex items-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-5 py-2.5 text-xs font-medium transition-colors cursor-pointer"
         >
-          {copied ? <Check size={14} className="text-green-400" /> : <Share2 size={14} />}
-          <span>{copied ? 'Link Copied to Clipboard' : 'Share Article'}</span>
+          {copied ? <Check size={14} /> : <Share2 size={14} />}
+          <span>{copied ? 'Link Copied' : 'Share Essay'}</span>
         </button>
       </div>
-
-      {/* Article Footer Metadata */}
-      <div className="pt-6 border-t border-brand-dark/15 flex justify-between items-center text-xs font-mono text-brand-muted">
-        <span>// END OF ARTICLE</span>
-        <span>NO_BACKEND // STATIC_MARKDOWN</span>
-      </div>
-    </motion.article>
+    </article>
   );
 }

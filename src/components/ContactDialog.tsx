@@ -3,269 +3,255 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Check, Send, Sparkles } from 'lucide-react';
-import { sendLeadViaMailto } from '../lib/contact';
+import React, { useEffect, useRef, useState } from 'react';
+import { X, Check, ArrowUpRight, Mail } from 'lucide-react';
+import { CONTACT_EMAIL, sendLeadViaMailto } from '../lib/contact';
 
 interface ContactDialogProps {
   isOpen: boolean;
+  defaultProjectType?: string;
   onClose: () => void;
 }
 
-export default function ContactDialog({ isOpen, onClose }: ContactDialogProps) {
+const PROJECT_TYPES = [
+  'Brand Commercial / Product Ad',
+  'Explainer / Stick Figure Series',
+  'Monthly Creative Retainer',
+  'AI Systems & RAG Build',
+  'Executive AI Advisory',
+  'Other',
+];
+
+export default function ContactDialog({
+  isOpen,
+  defaultProjectType = 'Brand Commercial / Product Ad',
+  onClose,
+}: ContactDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState('Autonomous Workflows');
-  const [budget, setBudget] = useState('$10k - $25k');
+  const [projectType, setProjectType] = useState(defaultProjectType);
   const [message, setMessage] = useState('');
-  
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email || !message) return;
+  useEffect(() => {
+    setProjectType(defaultProjectType);
+  }, [defaultProjectType]);
 
-    setStatus('submitting');
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-    const consolidatedMessage = `Pillar: ${projectType} | Budget: ${budget}\n\nClient message: ${message}`;
-
-    // No backend here. This opens the visitor's own email client with the
-    // brief pre-filled and sends it directly to Zachary. Nothing touches a server.
-    setTimeout(() => {
-      const opened = sendLeadViaMailto({ name, email, message: consolidatedMessage });
-      if (!opened) {
-        alert(`Could not open your email client automatically. Please email directly instead.`);
-        setStatus('idle');
-        return;
+    if (isOpen) {
+      setSubmitted(false);
+      if (!dialog.open) {
+        dialog.showModal();
       }
-      setStatus('success');
-    }, 600);
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
+
+  // Light-dismiss fallback for browsers without native `closedby="any"`
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+
+    let pressedOutside = false;
+    const isOutside = (e: PointerEvent) => {
+      const sheet = dialog.querySelector('[data-contact-sheet]');
+      if (!sheet) return false;
+      const r = sheet.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    const onDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+    };
+    dialog.addEventListener('pointerdown', onDown);
+    dialog.addEventListener('pointerup', onUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onDown);
+      dialog.removeEventListener('pointerup', onUp);
+    };
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim()) return;
+    sendLeadViaMailto({ name, email, projectType, message });
+    setSubmitted(true);
   };
 
-  const resetForm = () => {
+  const resetAndClose = () => {
     setName('');
     setEmail('');
-    setProjectType('Autonomous Workflows');
-    setBudget('$10k - $25k');
     setMessage('');
-    setStatus('idle');
+    setSubmitted(false);
+    dialogRef.current?.close();
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end overflow-hidden" id="contact-dialog-wrapper">
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-brand-dark/40 backdrop-blur-sm"
-            id="contact-backdrop"
-          />
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      aria-labelledby="contact-dialog-title"
+      onClose={onClose}
+      className="fixed inset-0 w-full h-full"
+    >
+      <div className="min-h-full w-full flex justify-end">
+        <div
+          data-contact-sheet
+          className="w-full max-w-xl min-h-screen bg-brand-bg border-l border-brand-line text-brand-dark flex flex-col p-6 md:p-10 shadow-2xl"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between pb-6 border-b border-brand-line">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand-accent font-medium">
+              Direct Inquiry
+            </span>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Close inquiry dialog"
+              className="h-9 w-9 rounded-full border border-brand-line hover:border-brand-line-strong text-brand-muted hover:text-brand-dark flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+          </div>
 
-          {/* Drawer Sheet */}
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-            className="relative w-full max-w-xl h-full bg-brand-bg border-l border-brand-dark/20 text-brand-dark flex flex-col z-10 shadow-2xl p-8 md:p-12 overflow-y-auto sharp-edge"
-            id="contact-form-drawer"
-          >
-            {/* Top Close */}
-            <div className="flex justify-between items-center mb-12">
-              <span className="font-mono text-xs tracking-[0.2em] uppercase font-bold text-brand-accent">
-                System Ingestion Portal
-              </span>
+          {submitted ? (
+            <div className="flex-1 flex flex-col justify-center items-start space-y-5 py-10">
+              <div className="h-12 w-12 rounded-full bg-brand-accent-soft text-brand-accent flex items-center justify-center">
+                <Check size={22} />
+              </div>
+              <h1 id="contact-dialog-title" className="font-editorial text-3xl text-brand-dark">
+                Email draft opened
+              </h1>
+              <p className="text-sm text-brand-muted leading-relaxed">
+                Thank you, <strong className="text-brand-dark">{name}</strong>. Your email client has opened with your brief addressed directly to{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-accent underline">
+                  {CONTACT_EMAIL}
+                </a>
+                . Hit send there. No intermediary database, just one person reading your note.
+              </p>
               <button
-                onClick={onClose}
-                className="p-1 text-brand-dark hover:text-brand-accent transition-colors cursor-pointer"
-                id="contact-close-btn"
-                aria-label="Close dialog"
+                type="button"
+                onClick={resetAndClose}
+                className="rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-6 py-2.5 text-xs font-medium transition-colors cursor-pointer"
               >
-                <X size={20} />
+                Return to portfolio
               </button>
             </div>
+          ) : (
+            <div className="flex-1 flex flex-col justify-between pt-8 space-y-8">
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <h1 id="contact-dialog-title" className="font-editorial text-3xl md:text-4xl font-normal tracking-[-0.02em] text-brand-dark">
+                    Start a conversation
+                  </h1>
+                  <p className="text-sm text-brand-muted leading-relaxed">
+                    Book a strategy or creative call, or request a custom 10 second spec concept for your product or story.
+                  </p>
+                </div>
 
-            {status === 'success' ? (
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex-1 flex flex-col justify-center items-center text-center space-y-6"
-                id="contact-success-state"
-              >
-                <div className="h-16 w-16 bg-brand-dark text-brand-bg flex items-center justify-center rounded-none border border-brand-dark flex-shrink-0 mb-4 animate-bounce">
-                  <Check size={32} />
-                </div>
-                <h2 className="font-serif text-3xl font-bold tracking-tight">Transmission Transmitted</h2>
-                <p className="font-sans text-sm text-brand-muted max-w-sm leading-relaxed">
-                  Thank you, <span className="font-bold text-brand-dark">{name}</span>. Your email client should have opened with the brief pre-filled. Hit send there and it lands directly in Zachary's inbox. No database in between, just one human reading email.
-                </p>
-                <div className="space-y-2 w-full max-w-xs pt-8 border-t border-brand-dark/10 font-mono text-[10px] text-brand-muted">
-                  <div className="flex justify-between">
-                    <span>TRIAGE_STATUS</span>
-                    <span className="text-green-700 font-bold">DISPATCHED_TO_INBOX</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>ROUTING_CHANNEL</span>
-                    <span className="text-brand-dark font-medium">mailto:</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    resetForm();
-                    onClose();
-                  }}
-                  className="font-sans text-xs uppercase tracking-widest font-semibold px-8 py-3 bg-brand-dark text-brand-bg hover:bg-brand-accent transition-all duration-300 sharp-edge"
-                  id="contact-success-done-btn"
-                >
-                  Return to Screen
-                </button>
-              </motion.div>
-            ) : (
-              <div className="flex-1 flex flex-col justify-between" id="contact-form-body">
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-tight">Book a Systems Audit</h2>
-                    <p className="font-sans text-xs text-[#52525b] mt-2 leading-relaxed">
-                      Book a free 30-minute systems audit. I will inspect your marketing campaigns, operations, or Shopify store setup and outline exactly where intelligent systems or custom Shopify integrations can remove friction.
-                    </p>
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="space-y-2">
+                    <span className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
+                      What are we working on?
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {PROJECT_TYPES.map((type) => (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => setProjectType(type)}
+                          className={`px-3 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
+                            projectType === type
+                              ? 'bg-brand-dark text-brand-bg border-brand-dark font-medium'
+                              : 'bg-brand-surface text-brand-muted border-brand-line hover:border-brand-line-strong hover:text-brand-dark'
+                          }`}
+                        >
+                          {type}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-8 pt-6">
-                    {/* Name Input */}
-                    <div className="space-y-1 relative">
-                      <label className="block font-sans text-[10px] uppercase tracking-widest text-brand-muted font-bold">
-                        Lead Identity / Name
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="dialog-name" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
+                        Your Name
                       </label>
                       <input
+                        id="dialog-name"
                         type="text"
                         required
-                        disabled={status === 'submitting'}
+                        autoFocus
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full font-serif text-base py-2.5 bg-transparent border-b border-brand-dark focus:border-brand-accent text-brand-dark focus:outline-none transition-colors duration-300"
-                        placeholder="e.g. Zachary O'Connor"
+                        placeholder="Jane Doe"
+                        className="w-full rounded-lg px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
                       />
                     </div>
-
-                    {/* Email Input */}
-                    <div className="space-y-1 relative">
-                      <label className="block font-sans text-[10px] uppercase tracking-widest text-brand-muted font-bold">
-                        Communication Node / Email Address
+                    <div className="space-y-1.5">
+                      <label htmlFor="dialog-email" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
+                        Work Email
                       </label>
                       <input
+                        id="dialog-email"
                         type="email"
                         required
-                        disabled={status === 'submitting'}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full font-serif text-base py-2.5 bg-transparent border-b border-brand-dark focus:border-brand-accent text-brand-dark focus:outline-none transition-colors duration-300"
-                        placeholder="e.g. zachary@workspace.com"
+                        placeholder="name@company.com"
+                        className="w-full rounded-lg px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
                       />
                     </div>
-
-                    {/* Dropdowns for System Type and Budget */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <label className="block font-sans text-[10px] uppercase tracking-widest text-brand-muted font-bold">
-                          Primary Pillar
-                        </label>
-                        <select
-                          disabled={status === 'submitting'}
-                          value={projectType}
-                          onChange={(e) => setProjectType(e.target.value)}
-                          className="w-full font-sans text-xs py-2 bg-transparent border-b border-brand-dark focus:border-brand-accent text-brand-dark focus:outline-none sharp-edge cursor-pointer"
-                        >
-                          <option value="Autonomous Workflows">Workflows</option>
-                          <option value="Custom E-Commerce">E-Commerce</option>
-                          <option value="Agentic AI Pipelines">Agentic AI</option>
-                          <option value="Consultancy / Audit">Audit</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="block font-sans text-[10px] uppercase tracking-widest text-brand-muted font-bold">
-                          Budget Range
-                        </label>
-                        <select
-                          disabled={status === 'submitting'}
-                          value={budget}
-                          onChange={(e) => setBudget(e.target.value)}
-                          className="w-full font-sans text-xs py-2 bg-transparent border-b border-brand-dark focus:border-brand-accent text-brand-dark focus:outline-none sharp-edge cursor-pointer"
-                        >
-                          <option value="$5k - $10k">$5k - $10k</option>
-                          <option value="$10k - $25k">$10k - $25k</option>
-                          <option value="$25k - $50k">$25k - $50k</option>
-                          <option value="$50k+">$50k+</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Brief text box - editorial styled */}
-                    <div className="space-y-2">
-                      <label className="block font-sans text-[10px] uppercase tracking-widest text-brand-muted font-bold">
-                        Requirement Brief / Message
-                      </label>
-                      <textarea
-                        required
-                        rows={4}
-                        disabled={status === 'submitting'}
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        className="w-full font-sans text-sm p-3 bg-brand-dark/5 border border-brand-dark/15 focus:border-brand-accent text-brand-dark placeholder-brand-muted focus:outline-none transition-all duration-300 sharp-edge resize-none"
-                        placeholder="Detail manual frictions or automation aims..."
-                      />
-                    </div>
-
-                    {/* Submit Row Button */}
-                    <div className="pt-4">
-                      <button
-                        type="submit"
-                        disabled={status === 'submitting' || !name || !email || !message}
-                        className="w-full flex justify-center items-center gap-2 bg-brand-dark hover:bg-brand-accent active:scale-95 disabled:opacity-50 text-brand-bg hover:text-brand-bg transition-all duration-300 font-sans text-xs uppercase tracking-widest py-4 font-semibold sharp-edge cursor-pointer"
-                        id="contact-submit-btn"
-                      >
-                        {status === 'submitting' ? (
-                          <>
-                            <motion.div
-                              animate={{ rotate: 360 }}
-                              transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                              className="w-4 h-4 border-2 border-white border-t-transparent inline-block rounded-full"
-                            />
-                            <span>TRIAGING METADATA...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send size={12} />
-                            <span>TRANSMIT REQUISITION</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                  </form>
-                </div>
-
-                <div className="pt-8 border-t border-brand-dark/10 flex items-center justify-between text-[11px] text-brand-muted font-sans">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles size={11} className="text-brand-accent" />
-                    <span>Real-time agent pre-screening active.</span>
                   </div>
-                  <div>
-                    <span>Secure End-To-End Ingress</span>
-                  </div>
-                </div>
 
+                  <div className="space-y-1.5">
+                    <label htmlFor="dialog-message" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
+                      Brief, Product URL, or Goal
+                    </label>
+                    <textarea
+                      id="dialog-message"
+                      required
+                      rows={4}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Share your brand, product URL, timeline, or operational goal..."
+                      className="w-full rounded-lg px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark resize-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white py-3.5 text-sm font-medium transition-colors cursor-pointer"
+                  >
+                    <span>Open Email Draft</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                </form>
               </div>
-            )}
 
-          </motion.div>
+              <div className="pt-6 border-t border-brand-line flex items-center justify-between text-xs text-brand-muted">
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="inline-flex items-center gap-1.5 hover:text-brand-dark transition-colors"
+                >
+                  <Mail size={13} />
+                  <span>{CONTACT_EMAIL}</span>
+                </a>
+                <span className="font-mono text-[10.5px]">Nairobi · UTC+3</span>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </AnimatePresence>
+      </div>
+    </dialog>
   );
 }
