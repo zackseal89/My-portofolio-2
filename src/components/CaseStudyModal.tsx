@@ -117,12 +117,12 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
               {/* Header */}
               <div className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <h1
+                  <h2
                     id="case-study-dialog-title"
                     className="font-editorial text-3xl md:text-[42px] font-normal tracking-[-0.025em] leading-[1.1] text-brand-dark"
                   >
                     {project.title}
-                  </h1>
+                  </h2>
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}

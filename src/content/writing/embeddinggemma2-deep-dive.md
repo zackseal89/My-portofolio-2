@@ -46,7 +46,7 @@ Let's look at what EmbeddingGemma 2 changes.
 
 EmbeddingGemma 2 is built on the Gemma 4 backbone, but its mechanical design is modular:
 
-![EmbeddingGemma 2 Architecture Whiteboard Explainer](/assets/images/embeddinggemma2-whiteboard-architecture.jpg)
+![EmbeddingGemma 2 Architecture Whiteboard Explainer](/assets/images/embeddinggemma2-whiteboard-architecture.webp)
 
 | Component | Parameter Count | Active Memory (INT8/Quantized) | Modality |
 | :--- | :--- | :--- | :--- |
@@ -91,7 +91,7 @@ Notice what happens when you slice the vector at dimension 256 and re-normalize 
 
 For a founder running hundreds of tenants, that trade-off is almost always worth taking. You can even use a two-tier retrieval strategy: index your database at 128 or 256 dimensions for the initial candidate retrieval, then re-score the top 50 candidates using the full 768-dimension vectors if your use case demands extreme precision.
 
-![EmbeddingGemma 2 Hand-Drawn Architecture Diagram by Zachary Ongeri](/assets/images/embeddinggemma2-handdrawn-signature.jpg)
+![EmbeddingGemma 2 Hand-Drawn Architecture Diagram by Zachary Ongeri](/assets/images/embeddinggemma2-handdrawn-signature.webp)
 
 ---
 

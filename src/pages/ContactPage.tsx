@@ -4,7 +4,7 @@
  */
 
 import { useState, FormEvent } from 'react';
-import { Check, Mail, Linkedin, Github, FileText, ArrowUpRight } from 'lucide-react';
+import { Check, ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../data';
 import { sendLeadViaMailto } from '../lib/contact';
 
@@ -33,32 +33,34 @@ export default function ContactPage() {
 
   return (
     <section
-      className="pt-28 md:pt-36 pb-24 px-6 md:px-10 w-full max-w-6xl mx-auto"
+      className="pt-28 md:pt-36 pb-24 px-6 md:px-10 w-full max-w-5xl mx-auto"
       id="contact"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Form Column */}
-        <div className="lg:col-span-7 space-y-8">
-          <div className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-accent font-medium">
-              Direct Correspondence
-            </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-[-0.03em] text-brand-dark leading-[1.08]">
-              Start a conversation.
-            </h1>
-            <p className="text-sm sm:text-base text-brand-muted leading-relaxed max-w-xl">
-              Book a strategy or creative call, or share your product link to request a custom 10 second spec concept. Submitting opens your email client preaddressed directly to Zachary, with no third party forms or trackers.
-            </p>
-          </div>
+      <div className="pb-10 border-b border-brand-line mb-12">
+        <div className="space-y-3 max-w-2xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-accent font-medium">
+            Contact
+          </p>
+          <h1 className="font-editorial text-4xl sm:text-5xl md:text-[54px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.05]">
+            Start a <em className="italic">conversation</em>.
+          </h1>
+          <p className="text-sm text-brand-muted leading-relaxed">
+            Book a call or send a product link for a 10 second spec concept. Opens directly in your email client with zero trackers.
+          </p>
+        </div>
+      </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        {/* Direct Form */}
+        <div className="lg:col-span-7">
           {sent ? (
             <div className="rounded-2xl border border-brand-line bg-brand-surface p-8 space-y-4">
-              <div className="h-11 w-11 rounded-full bg-brand-accent-soft text-brand-accent flex items-center justify-center">
-                <Check size={20} />
+              <div className="h-10 w-10 rounded-full bg-brand-accent-soft text-brand-accent flex items-center justify-center">
+                <Check size={18} />
               </div>
               <h2 className="font-editorial text-2xl text-brand-dark">Email draft opened</h2>
               <p className="text-sm text-brand-muted leading-relaxed">
-                Thank you, <strong className="text-brand-dark">{name}</strong>. Send the prefilled email in your mail client to deliver your brief directly to {PROFILE.email}.
+                Send the prefilled email in your mail client to reach {PROFILE.email} directly.
               </p>
               <button
                 type="button"
@@ -74,10 +76,10 @@ export default function ContactPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-brand-line bg-brand-surface p-6 md:p-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2.5">
                 <span className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
-                  Project Track
+                  Topic
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {PROJECT_TYPES.map((type) => (
@@ -88,7 +90,7 @@ export default function ContactPage() {
                       className={`px-3.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
                         projectType === type
                           ? 'bg-brand-dark text-brand-bg border-brand-dark font-medium'
-                          : 'bg-brand-bg text-brand-muted border-brand-line hover:border-brand-line-strong hover:text-brand-dark'
+                          : 'bg-brand-surface text-brand-muted border-brand-line hover:border-brand-line-strong hover:text-brand-dark'
                       }`}
                     >
                       {type}
@@ -100,7 +102,7 @@ export default function ContactPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="contact-name" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
-                    Your Name
+                    Name
                   </label>
                   <input
                     id="contact-name"
@@ -108,13 +110,13 @@ export default function ContactPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Full name"
-                    className="w-full rounded-lg px-3.5 py-2.5 bg-brand-bg border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
+                    placeholder="Your name"
+                    className="w-full rounded-xl px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="contact-email" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
-                    Work Email
+                    Email
                   </label>
                   <input
                     id="contact-email"
@@ -123,29 +125,29 @@ export default function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-lg px-3.5 py-2.5 bg-brand-bg border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
+                    className="w-full rounded-xl px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="contact-message" className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">
-                  Brief, Product URL, or Timeline
+                  Brief or Product Link
                 </label>
                 <textarea
                   id="contact-message"
-                  rows={5}
+                  rows={4}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me about the commercial campaign, explainer series, or AI system you want to build..."
-                  className="w-full rounded-lg px-3.5 py-2.5 bg-brand-bg border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark resize-none"
+                  placeholder="Share your brand, goal, or timeline..."
+                  className="w-full rounded-xl px-3.5 py-2.5 bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-sm text-brand-dark resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white py-3.5 text-sm font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-7 py-3 text-sm font-medium transition-colors cursor-pointer"
               >
                 <span>Open Email Draft</span>
                 <ArrowUpRight size={15} />
@@ -154,83 +156,60 @@ export default function ContactPage() {
           )}
         </div>
 
-        {/* Direct Directory Column */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-2xl border border-brand-line bg-brand-surface p-6 md:p-8 space-y-6">
-            <div className="space-y-2">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-muted">
-                Direct Channels
-              </p>
-              <h2 className="font-editorial text-2xl text-brand-dark">Reach Zachary directly</h2>
-              <p className="text-xs text-brand-muted leading-relaxed">
-                Based in {PROFILE.location}. Holding calendar overlap across European, United States, and Asia Pacific business hours.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="flex items-center justify-between p-4 rounded-xl border border-brand-line hover:border-brand-line-strong bg-brand-bg/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Mail size={16} className="text-brand-accent" />
-                  <div>
-                    <span className="font-mono text-[10px] uppercase text-brand-muted block">Email</span>
-                    <span className="text-sm font-medium text-brand-dark">{PROFILE.email}</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={14} className="text-brand-muted" />
-              </a>
-
-              <a
-                href={PROFILE.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-4 rounded-xl border border-brand-line hover:border-brand-line-strong bg-brand-bg/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Linkedin size={16} className="text-brand-accent" />
-                  <div>
-                    <span className="font-mono text-[10px] uppercase text-brand-muted block">LinkedIn</span>
-                    <span className="text-sm font-medium text-brand-dark">Zachary Ongeri</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={14} className="text-brand-muted" />
-              </a>
-
-              <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-4 rounded-xl border border-brand-line hover:border-brand-line-strong bg-brand-bg/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Github size={16} className="text-brand-accent" />
-                  <div>
-                    <span className="font-mono text-[10px] uppercase text-brand-muted block">GitHub</span>
-                    <span className="text-sm font-medium text-brand-dark">github.com/zackseal89</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={14} className="text-brand-muted" />
-              </a>
-
-              <a
-                href={PROFILE.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between p-4 rounded-xl border border-brand-line hover:border-brand-line-strong bg-brand-bg/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <FileText size={16} className="text-brand-craft" />
-                  <div>
-                    <span className="font-mono text-[10px] uppercase text-brand-muted block">Curriculum Vitae</span>
-                    <span className="text-sm font-medium text-brand-dark">Download Resume (PDF)</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={14} className="text-brand-muted" />
-              </a>
-            </div>
+        {/* Minimal Direct Lines */}
+        <div className="lg:col-span-5 lg:pl-8 lg:border-l border-brand-line space-y-6">
+          <div className="divide-y divide-brand-line border-t border-b border-brand-line">
+            <a
+              href={`mailto:${PROFILE.email}`}
+              className="py-4 flex items-center justify-between text-sm hover:text-brand-accent transition-colors"
+            >
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">Email</span>
+              <span className="font-medium text-brand-dark inline-flex items-center gap-1">
+                <span>{PROFILE.email}</span>
+                <ArrowUpRight size={13} />
+              </span>
+            </a>
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-4 flex items-center justify-between text-sm hover:text-brand-accent transition-colors"
+            >
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">LinkedIn</span>
+              <span className="font-medium text-brand-dark inline-flex items-center gap-1">
+                <span>Zachary Ongeri</span>
+                <ArrowUpRight size={13} />
+              </span>
+            </a>
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-4 flex items-center justify-between text-sm hover:text-brand-accent transition-colors"
+            >
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">GitHub</span>
+              <span className="font-medium text-brand-dark inline-flex items-center gap-1">
+                <span>@zackseal89</span>
+                <ArrowUpRight size={13} />
+              </span>
+            </a>
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-4 flex items-center justify-between text-sm hover:text-brand-accent transition-colors"
+            >
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-brand-muted">Resume</span>
+              <span className="font-medium text-brand-dark inline-flex items-center gap-1">
+                <span>Download PDF</span>
+                <ArrowUpRight size={13} />
+              </span>
+            </a>
           </div>
+
+          <p className="text-xs text-brand-muted leading-relaxed">
+            {PROFILE.location}. Holding calendar overlap across European, United States, and Asia Pacific business hours.
+          </p>
         </div>
       </div>
     </section>

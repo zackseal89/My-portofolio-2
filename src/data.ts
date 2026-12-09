@@ -145,7 +145,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Engineered an end to end retrieval pipeline where tenant and role isolation lives directly inside PostgreSQL Row Level Security (RLS) policies rather than fragile application filters. Owned ingestion, semantic chunking, vector ranking, authentication, citation verification, and deployment.',
     outcome:
       'Compresses hours of manual gazette cross referencing into verified, citation backed legal answers while failing closed at the database layer.',
-    imageUrl: '/assets/images/cognitive-engine-architecture.jpg',
+    imageUrl: '/assets/images/cognitive-engine-architecture.webp',
     workflowSteps: [
       { title: 'Regulatory Filing Ingestion', description: 'Parses incoming CBK directives, ODPC determinations, and client documents tagged to strict role scopes at entry.', status: 'completed' },
       { title: 'Voyage AI Semantic Encoding', description: 'Chunks legal prose along structural boundaries and embeds vectors for precision statutory recall.', status: 'completed' },
@@ -176,7 +176,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     outcome:
       'Shipped and operated live at oreos.online as a single architect codebase, proving startup velocity and brand safety can coexist.',
     liveUrl: 'https://oreos.online',
-    imageUrl: '/assets/images/oreos-platform-hero.png',
+    imageUrl: '/assets/images/oreos-platform-hero.webp',
     workflowSteps: [
       { title: 'Autonomous Store Grounding', description: 'Crawls merchant URLs to extract brand palette, typography, tone, and live SKU catalogs in under two minutes.', status: 'completed' },
       { title: 'Tenant Isolated Postgres RLS', description: 'Enforces strict workspace isolation at query execution with short lived signed URLs for brand media.', status: 'completed' },
@@ -206,7 +206,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Kept WordPress solely as a familiar editorial CMS while rebuilding the front end in Next.js on Vercel Edge. Mapped practice areas, partners, and thought leadership as clean Schema.org entities and executed DNS cutover and redirect mapping with zero downtime.',
     outcome:
       'Subsecond global rendering, effortless editorial publishing for the legal team, and structured entity legibility across Google Search and generative answer engines.',
-    imageUrl: '/assets/images/neural-search-architecture.jpg',
+    imageUrl: '/assets/images/neural-search-architecture.webp',
     workflowSteps: [
       { title: 'Infrastructure & DNS Audit', description: 'Consolidated legacy DNS records and established zero downtime redirect mapping.', status: 'completed' },
       { title: 'Headless Next.js Front End', description: 'Decoupled editorial content feeds into statically optimized, edge cached pages.', status: 'completed' },
@@ -265,7 +265,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Executed sourcing verification, proportion modelling, visual identity, product data schemas, and custom Shopify conversion flows as one continuous design and engineering surface.',
     outcome:
       'Eliminated seam friction between physical product truth, editorial brand presentation, and checkout performance.',
-    imageUrl: '/assets/images/forma-generative-pipeline.png',
+    imageUrl: '/assets/images/forma-generative-pipeline.webp',
     workflowSteps: [
       { title: 'Manufacturing & Sizing Lock', description: 'Locked certified manufacturing partner (100 MOQ) and rebuilt sizing around real customer proportions.', status: 'completed' },
       { title: 'Visual Identity System', description: 'Crafted disciplined typography, tactile palettes, and art direction before touching theme code.', status: 'completed' },
@@ -287,7 +287,7 @@ export const PROJECTS: Project[] = [
       'Product locked 30s sunlit commercial and 10 shot studio packshot suite for a cold crafted iced latte brand, directed through an agentic editorial pipeline with 1fps QA and broadcast loudness mastering.',
     technologies: ['Product Lock Pipeline', '1fps Artifact QA', 'ASMR Sound Design', 'Broadcast Master', '16:9 / 9:16 Cutdowns'],
     status: 'Live',
-    imageUrl: '/media/mau-koffee/packshot-overhead.jpg',
+    imageUrl: '/media/mau-koffee/packshot-overhead.webp',
   },
   {
     id: 'narrative-explainers',
@@ -300,7 +300,7 @@ export const PROJECTS: Project[] = [
       'Source backed historical and analytical explainer films pairing voice first pacing, style locked cinematic ink worlds, and automated storyboard and caption pipelines for 16:9 and 9:16 distribution.',
     technologies: ['Voice First Pacing', 'Style Continuity Lock', 'Agentic Assembly', '16:9 Longform', '9:16 Companion Shorts'],
     status: 'Live',
-    imageUrl: '/media/explainers/cinematic-ink-signal.png',
+    imageUrl: '/media/explainers/cinematic-ink-signal.webp',
   },
   {
     id: 'regwatch-platform',
@@ -313,7 +313,7 @@ export const PROJECTS: Project[] = [
       'End to end retrieval pipeline covering Central Bank of Kenya (CBK) and ODPC filings with Voyage AI embeddings, Supabase pgvector, and database level RBAC/RLS client isolation.',
     technologies: ['Next.js 14', 'Supabase pgvector', 'Postgres RLS', 'Voyage AI', 'Claude API'],
     status: 'Live',
-    imageUrl: '/assets/images/cognitive-engine-architecture.jpg',
+    imageUrl: '/assets/images/cognitive-engine-architecture.webp',
   },
   {
     id: 'oreos-platform',
@@ -327,7 +327,7 @@ export const PROJECTS: Project[] = [
     technologies: ['Next.js 14', 'PostgreSQL RLS', 'LLM Tool Calling', 'PostProxy OAuth', 'Vercel'],
     status: 'Live',
     liveUrl: 'https://oreos.online',
-    imageUrl: '/assets/images/oreos-platform-hero.png',
+    imageUrl: '/assets/images/oreos-platform-hero.webp',
   },
   {
     id: 'mnl-advocates-migration',
@@ -340,7 +340,7 @@ export const PROJECTS: Project[] = [
       'Migrated a premier Nairobi law firm to headless WordPress and Next.js on Vercel Edge, rebuilding structured data and entity graphs for both search engines and AI answer engines.',
     technologies: ['Headless WordPress', 'Next.js 14', 'Vercel Edge', 'Schema.org', 'AEO / SEO'],
     status: 'Live',
-    imageUrl: '/assets/images/neural-search-architecture.jpg',
+    imageUrl: '/assets/images/neural-search-architecture.webp',
   },
   {
     id: 'vertical-agents',
@@ -365,7 +365,7 @@ export const PROJECTS: Project[] = [
       'Single surface commerce execution uniting certified supplier vetting, East African fit modelling, editorial visual identity, product schemas, and converting Shopify storefronts.',
     technologies: ['Shopify Liquid', 'React', 'Brand Identity', 'Product Data Modelling', 'Conversion UX'],
     status: 'Client Work',
-    imageUrl: '/assets/images/forma-generative-pipeline.png',
+    imageUrl: '/assets/images/forma-generative-pipeline.webp',
   },
 ];
 

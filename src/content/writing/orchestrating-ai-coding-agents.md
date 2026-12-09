@@ -23,7 +23,7 @@ Here is my operational playbook for orchestrating AI coding agents at expert spe
 
 ## The Triad: How I Choose the Right Tool for the Job
 
-![Multi-Agent Dev Orchestration: Antigravity, Claude Code & Codex in Production](/assets/images/multi-agent-triad-matrix.jpg)
+![Multi-Agent Dev Orchestration: Antigravity, Claude Code & Codex in Production](/assets/images/multi-agent-triad-matrix.webp)
 
 Different coding agents possess fundamentally different mechanical profiles. Forcing one tool into every task creates friction. My daily stack divides responsibilities across three complementary engines:
 
@@ -43,7 +43,7 @@ Different coding agents possess fundamentally different mechanical profiles. For
 
 ## Rule 1: Harness Over Model (Compilers as Sensory Organs)
 
-![Autonomous Agentic Coding Harness: The Triad Orchestration](/assets/images/agentic-coding-harness.jpg)
+![Autonomous Agentic Coding Harness: The Triad Orchestration](/assets/images/agentic-coding-harness.webp)
 
 An AI agent has no innate sense of physical ground truth. If you ask an LLM whether its code works, it will confidently answer "yes" while referencing deprecated APIs or mismatched import symbols.
 

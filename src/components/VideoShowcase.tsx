@@ -20,6 +20,7 @@ import {
 import { VIDEO_CASE_STUDIES } from '../data/videoMedia';
 import { VideoCaseStudy } from '../types';
 import { useUI } from '../context/UIContext';
+import MediaLibraryGallery from './MediaLibraryGallery';
 
 interface CinemaPlayerProps {
   src: string;
@@ -296,7 +297,7 @@ function VideoCaseStudyBlock({ study, index }: { study: VideoCaseStudy; index: n
               type="button"
               onClick={() =>
                 openContact(
-                  study.id === 'mau-koffee'
+                  study.id === 'mau-koffee' || study.id === 'cerave-hydrating-cleanser'
                     ? 'Brand Commercial / Product Ad'
                     : 'Explainer / Stick Figure Series'
                 )
@@ -313,7 +314,9 @@ function VideoCaseStudyBlock({ study, index }: { study: VideoCaseStudy; index: n
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-muted">
-              {study.id === 'mau-koffee' ? 'Product Lock Studio Proof' : 'Visual World & Style Study'}
+              {study.id === 'mau-koffee' || study.id === 'cerave-hydrating-cleanser'
+                ? 'Product Lock Studio Proof'
+                : 'Visual World & Style Study'}
             </span>
             <span className="font-mono text-[10.5px] text-brand-craft font-medium">
               {activeStill?.stage}
@@ -428,6 +431,19 @@ function VideoCaseStudyBlock({ study, index }: { study: VideoCaseStudy; index: n
   );
 }
 
+/** The three flagship breakdowns on their own, for pages that already have a header. */
+export function VideoCaseStudies() {
+  return (
+    <div className="space-y-10">
+      {VIDEO_CASE_STUDIES.map((study, idx) => (
+        <Fragment key={study.id}>
+          <VideoCaseStudyBlock study={study} index={idx} />
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
 export default function VideoShowcase() {
   return (
     <section
@@ -450,12 +466,11 @@ export default function VideoShowcase() {
         </div>
       </div>
 
-      <div className="space-y-10">
-        {VIDEO_CASE_STUDIES.map((study, idx) => (
-          <Fragment key={study.id}>
-            <VideoCaseStudyBlock study={study} index={idx} />
-          </Fragment>
-        ))}
+      <VideoCaseStudies />
+
+      {/* Complete Directed Media Library & Public Google Drive Gallery */}
+      <div className="mt-16 md:mt-20 pt-14 border-t border-brand-line">
+        <MediaLibraryGallery compactHeader />
       </div>
     </section>
   );

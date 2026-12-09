@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react';
 import { useUI } from '../context/UIContext';
@@ -16,6 +16,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Commercial Studio', to: '/', anchor: 'film-studio' },
+  { label: 'Media Library', to: '/media' },
   { label: 'Work', to: '/projects' },
   { label: 'Services', to: '/services' },
   { label: 'Writing', to: '/writing' },
@@ -27,6 +28,22 @@ export default function Header() {
   const { openContact, theme, toggleTheme } = useUI();
   const location = useLocation();
   const navigate = useNavigate();
+
+  // On the home page the header floats over the showreel until the reel scrolls away.
+  const isHome = location.pathname === '/';
+  const [pastReel, setPastReel] = useState(false);
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setPastReel(window.scrollY > window.innerHeight - 90);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isHome]);
+  const overReel = isHome && !pastReel && !mobileOpen;
 
   const handleNavClick = (item: NavItem) => {
     setMobileOpen(false);
@@ -47,7 +64,11 @@ export default function Header() {
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-40 bg-brand-bg/85 backdrop-blur-md border-b border-brand-line transition-colors duration-300"
+      className={`fixed top-0 inset-x-0 z-40 border-b transition-colors duration-300 ${
+        overReel
+          ? 'on-film bg-transparent border-transparent'
+          : 'bg-brand-bg/85 backdrop-blur-md border-brand-line'
+      }`}
       id="main-nav"
     >
       <div className="max-w-6xl mx-auto px-6 md:px-10 h-16 md:h-[72px] flex items-center justify-between gap-6">

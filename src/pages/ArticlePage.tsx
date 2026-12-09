@@ -5,9 +5,30 @@
 
 import { useEffect, useState, ReactNode } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Clock, Calendar, ArrowLeft, Share2, Check, ExternalLink } from 'lucide-react';
+import { Clock, Calendar, ArrowLeft, ArrowRight, Share2, Check, ExternalLink } from 'lucide-react';
 import { loadWritingPieces } from '../lib/writing';
 import NotFoundPage from './NotFoundPage';
+import Seo from '../seo/Seo';
+import { NotFoundSeo } from '../seo/pages';
+import { articleOgImage, articlePath, articleSchema, breadcrumbSchema } from '../seo/site';
+import imageDims from '../seo/imageDims.json';
+
+const IMAGE_DIMS = imageDims as Record<string, number[]>;
+
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[`*_]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*_]/g, '');
+
+function formatDate(iso: string) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
 
 function renderInline(text: string): ReactNode {
   const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
@@ -17,6 +38,17 @@ function renderInline(text: string): ReactNode {
     if (!part) return null;
 
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch && linkMatch[2].startsWith('/')) {
+      return (
+        <Link
+          key={i}
+          to={linkMatch[2]}
+          className="text-brand-accent underline underline-offset-4 decoration-brand-accent/40 hover:decoration-brand-accent transition-colors font-medium"
+        >
+          {linkMatch[1]}
+        </Link>
+      );
+    }
     if (linkMatch) {
       return (
         <a
@@ -224,11 +256,16 @@ export default function ArticlePage() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [slug]);
 
-  if (!article) return <NotFoundPage />;
-
-  const shareUrl = window.location.href;
+  if (!article)
+    return (
+      <>
+        <NotFoundSeo />
+        <NotFoundPage />
+      </>
+    );
 
   const handleShare = async () => {
+    const shareUrl = window.location.href;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -246,22 +283,69 @@ export default function ArticlePage() {
     setTimeout(() => setCopied(false), 2200);
   };
 
-  const parsedBlocks = article.content ? parseMarkdownBlocks(article.content) : [];
+  const allBlocks = article.content ? parseMarkdownBlocks(article.content) : [];
+  // The page header already carries the title as the only <h1>; drop the markdown copy.
+  const parsedBlocks =
+    allBlocks[0]?.type === 'h1' && plain(allBlocks[0].text).trim() === article.title.trim()
+      ? allBlocks.slice(1)
+      : allBlocks;
+
+  const sections = parsedBlocks.flatMap((block) =>
+    block.type === 'h2' ? [{ id: slugify(block.text), label: plain(block.text) }] : [],
+  );
+  const firstImageIdx = parsedBlocks.findIndex((block) => block.type === 'image');
+
+  const others = loadWritingPieces().filter((piece) => piece.slug !== article.slug);
+  const related = [
+    ...others.filter((piece) => piece.category === article.category),
+    ...others.filter((piece) => piece.category !== article.category),
+  ].slice(0, 3);
 
   return (
     <article
       className="w-full max-w-3xl mx-auto px-6 md:px-10 pt-28 md:pt-36 pb-24"
       id={`article-page-${article.slug}`}
     >
+      <Seo
+        title={article.title}
+        description={article.blurb}
+        path={articlePath(article.slug)}
+        type="article"
+        image={articleOgImage(article.slug)}
+        imageAlt={article.title}
+        article={{ publishedTime: article.date || undefined, section: article.category }}
+        alternates={[
+          { type: 'text/markdown', href: `${articlePath(article.slug)}.md`, title: `${article.title} (Markdown)` },
+          { type: 'application/rss+xml', href: '/rss.xml', title: 'Zachary Ongeri: Writing' },
+        ]}
+        schema={[
+          articleSchema(article),
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Writing', path: '/writing' },
+            { name: article.title, path: articlePath(article.slug) },
+          ]),
+        ]}
+      />
+
       {/* Top Bar */}
       <div className="flex justify-between items-center mb-10 pb-4 border-b border-brand-line">
-        <Link
-          to="/writing"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-muted hover:text-brand-dark transition-colors"
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Writing</span>
-        </Link>
+        <nav aria-label="Breadcrumb">
+          <ol className="flex items-center gap-2 text-xs font-medium text-brand-muted">
+            <li>
+              <Link to="/" className="hover:text-brand-dark transition-colors">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link to="/writing" className="inline-flex items-center gap-1.5 hover:text-brand-dark transition-colors">
+                <ArrowLeft size={13} />
+                <span>Writing</span>
+              </Link>
+            </li>
+          </ol>
+        </nav>
 
         <button
           type="button"
@@ -282,7 +366,7 @@ export default function ArticlePage() {
           {article.date && (
             <span className="inline-flex items-center gap-1">
               <Calendar size={11} />
-              {article.date}
+              <time dateTime={article.date}>{formatDate(article.date)}</time>
             </span>
           )}
           {article.readTime && (
@@ -299,7 +383,11 @@ export default function ArticlePage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-brand-muted">
-            By Zachary Ongeri · {article.venue || 'Field Notes'}
+            By{' '}
+            <Link to="/about" rel="author" className="font-medium text-brand-dark hover:text-brand-accent transition-colors">
+              Zachary Ongeri
+            </Link>{' '}
+            · {article.venue || 'Field Notes'}
           </p>
           {article.url && (
             <a
@@ -314,6 +402,23 @@ export default function ArticlePage() {
           )}
         </div>
       </header>
+
+      {sections.length >= 3 && (
+        <nav aria-label="In this article" className="mb-10 rounded-xl border border-brand-line bg-brand-surface px-5 py-4">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-muted mb-2.5">
+            In this article
+          </p>
+          <ol className="space-y-1.5 text-sm">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className="text-brand-dark/85 hover:text-brand-accent transition-colors">
+                  {section.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       {/* Body */}
       <div className="space-y-6 text-[15.5px] md:text-[16.5px] leading-[1.78] text-brand-dark/90">
@@ -332,14 +437,14 @@ export default function ArticlePage() {
 
               case 'h2':
                 return (
-                  <h2 key={idx} className="font-editorial text-2xl sm:text-[28px] font-normal text-brand-dark pt-8 pb-2 border-b border-brand-line leading-snug">
+                  <h2 key={idx} id={slugify(block.text)} className="scroll-mt-24 font-editorial text-2xl sm:text-[28px] font-normal text-brand-dark pt-8 pb-2 border-b border-brand-line leading-snug">
                     {renderInline(block.text)}
                   </h2>
                 );
 
               case 'h3':
                 return (
-                  <h3 key={idx} className="font-editorial text-xl font-medium text-brand-dark pt-5 leading-snug">
+                  <h3 key={idx} id={slugify(block.text)} className="scroll-mt-24 font-editorial text-xl font-medium text-brand-dark pt-5 leading-snug">
                     {renderInline(block.text)}
                   </h3>
                 );
@@ -355,7 +460,15 @@ export default function ArticlePage() {
                 return (
                   <figure key={idx} className="my-8 space-y-2.5">
                     <div className="rounded-xl overflow-hidden border border-brand-line bg-brand-surface">
-                      <img src={block.src} alt={block.alt} className="w-full h-auto object-cover" loading="lazy" />
+                      <img
+                        src={block.src}
+                        alt={block.alt}
+                        width={IMAGE_DIMS[block.src]?.[0]}
+                        height={IMAGE_DIMS[block.src]?.[1]}
+                        className="w-full h-auto object-cover"
+                        loading={idx === firstImageIdx ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
                     </div>
                     {block.alt && (
                       <figcaption className="font-mono text-[11px] text-brand-muted text-center">
@@ -443,6 +556,42 @@ export default function ArticlePage() {
           <p className="font-editorial italic text-lg text-brand-muted">{article.blurb}</p>
         )}
       </div>
+
+      {/* Author */}
+      <aside className="mt-14 pt-8 border-t border-brand-line space-y-2">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-muted">Written by</p>
+        <p className="font-editorial text-xl text-brand-dark">
+          <Link to="/about" className="hover:text-brand-accent transition-colors">
+            Zachary Ongeri
+          </Link>
+        </p>
+        <p className="text-sm text-brand-muted leading-relaxed">
+          AI and Digital Transformation Associate at MNL Advocates LLP in Nairobi. I build retrieval
+          systems, human gated agents and headless web infrastructure, and direct AI native brand films.{' '}
+          <Link to="/projects" className="text-brand-accent hover:text-brand-dark transition-colors">
+            See the systems behind these notes
+          </Link>
+          .
+        </p>
+      </aside>
+
+      {related.length > 0 && (
+        <nav aria-label="Keep reading" className="mt-12 pt-8 border-t border-brand-line">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-muted mb-3">Keep reading</p>
+          <ul className="divide-y divide-brand-line">
+            {related.map((piece) => (
+              <li key={piece.slug}>
+                <Link to={articlePath(piece.slug)} className="group flex items-baseline justify-between gap-4 py-3.5">
+                  <span className="font-editorial text-lg text-brand-dark group-hover:text-brand-accent transition-colors leading-snug">
+                    {piece.title}
+                  </span>
+                  <ArrowRight size={14} className="shrink-0 text-brand-muted group-hover:text-brand-accent transition-colors" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {/* Share Footer */}
       <div className="mt-14 pt-8 border-t border-brand-line flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

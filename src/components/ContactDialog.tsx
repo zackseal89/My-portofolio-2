@@ -128,9 +128,9 @@ export default function ContactDialog({
               <div className="h-12 w-12 rounded-full bg-brand-accent-soft text-brand-accent flex items-center justify-center">
                 <Check size={22} />
               </div>
-              <h1 id="contact-dialog-title" className="font-editorial text-3xl text-brand-dark">
+              <h2 id="contact-dialog-title" className="font-editorial text-3xl text-brand-dark">
                 Email draft opened
-              </h1>
+              </h2>
               <p className="text-sm text-brand-muted leading-relaxed">
                 Thank you, <strong className="text-brand-dark">{name}</strong>. Your email client has opened with your brief addressed directly to{' '}
                 <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-accent underline">
@@ -150,9 +150,9 @@ export default function ContactDialog({
             <div className="flex-1 flex flex-col justify-between pt-8 space-y-8">
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <h1 id="contact-dialog-title" className="font-editorial text-3xl md:text-4xl font-normal tracking-[-0.02em] text-brand-dark">
+                  <h2 id="contact-dialog-title" className="font-editorial text-3xl md:text-4xl font-normal tracking-[-0.02em] text-brand-dark">
                     Start a conversation
-                  </h1>
+                  </h2>
                   <p className="text-sm text-brand-muted leading-relaxed">
                     Book a strategy or creative call, or request a custom 10 second spec concept for your product or story.
                   </p>

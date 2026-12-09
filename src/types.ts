@@ -129,6 +129,7 @@ export interface VideoCaseStudy {
   aspectRatio: '16/9' | '9/16';
   videoSrc: string;
   posterSrc: string;
+  driveUrl?: string;
   companionVideo?: {
     label: string;
     aspectRatio: '16/9' | '9/16';
@@ -141,6 +142,27 @@ export interface VideoCaseStudy {
   deliverables: string[];
   standards: string[];
   stills: VideoStill[];
+}
+
+export type MediaCategory = 'commercial' | 'explainer' | 'short';
+
+export interface MediaLibraryItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: MediaCategory;
+  categoryLabel: string;
+  productionMethod: string;
+  duration: string;
+  aspectRatio: '16/9' | '9/16';
+  resolution: string;
+  posterSrc: string;
+  localVideoSrc?: string;
+  driveFileId: string;
+  driveViewUrl: string;
+  drivePreviewUrl: string;
+  featured?: boolean;
+  tags: string[];
 }
 
 export interface FAQItem {

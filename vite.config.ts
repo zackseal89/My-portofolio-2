@@ -6,6 +6,11 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      // public/assets holds unhashed article images, so hashed bundles get their own folder
+      // that can be cached forever (see vercel.json).
+      assetsDir: 'static',
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

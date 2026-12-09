@@ -5,16 +5,16 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Film, ShieldCheck, Layers } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ExternalLink, Film, ShieldCheck, Layers } from 'lucide-react';
 import { PROJECTS, CASE_STUDIES } from '../data';
 import { useUI } from '../context/UIContext';
 
 type DisciplineFilter = 'all' | 'studio' | 'systems' | 'commerce';
 
 const FILTERS: { id: DisciplineFilter; label: string }[] = [
-  { id: 'all', label: 'All Work' },
-  { id: 'studio', label: 'Commercials & Film' },
-  { id: 'systems', label: 'AI & Web Systems' },
+  { id: 'all', label: 'All' },
+  { id: 'studio', label: 'Film' },
+  { id: 'systems', label: 'Systems' },
   { id: 'commerce', label: 'Commerce' },
 ];
 
@@ -54,28 +54,27 @@ export default function ProjectsPage() {
       className="pt-28 md:pt-36 pb-24 px-6 md:px-10 w-full max-w-6xl mx-auto"
       id="projects"
     >
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-brand-line mb-12">
-        <div className="space-y-4 max-w-2xl">
+      {/* Minimal Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-brand-line mb-12">
+        <div className="space-y-3 max-w-xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-accent font-medium">
-            Selected Archive
+            Archive · {visibleProjects.length} Shipped
           </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl md:text-[54px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.06]">
-            Work across <em className="italic">cinema</em> and <em className="italic">code</em>.
+          <h1 className="font-editorial text-4xl sm:text-5xl md:text-[56px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.04]">
+            Selected <em className="italic">work</em>.
           </h1>
-          <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-            Production regulatory platforms, human governed agents, headless web infrastructure, DTC storefronts, broadcast brand commercials, and narrative explainer films.
+          <p className="text-sm text-brand-muted leading-relaxed">
+            Production AI systems, headless web infrastructure, and broadcast grade brand films.
           </p>
         </div>
 
-        {/* Discipline Filter */}
-        <div className="inline-flex flex-wrap rounded-full border border-brand-line bg-brand-surface p-1 self-start lg:self-auto">
+        <div className="inline-flex rounded-full border border-brand-line bg-brand-surface p-1 self-start md:self-auto">
           {FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 filter === f.id
                   ? 'bg-brand-dark text-brand-bg'
                   : 'text-brand-muted hover:text-brand-dark'
@@ -87,15 +86,25 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      {/* Work Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Editorial 2-Column Gallery */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
         {visibleProjects.map((project) => (
           <article
             key={project.id}
-            className="group rounded-2xl border border-brand-line hover:border-brand-line-strong bg-brand-surface overflow-hidden flex flex-col justify-between transition-colors"
+            onClick={() => handleProjectInspect(project.id, project.discipline)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleProjectInspect(project.id, project.discipline);
+              }
+            }}
+            tabIndex={0}
+            role="button"
+            className="group flex flex-col justify-between space-y-4 cursor-pointer"
           >
-            <div>
-              <div className="aspect-[16/9] w-full overflow-hidden border-b border-brand-line bg-brand-subtle relative flex items-center justify-center">
+            <div className="space-y-4">
+              {/* Visual Frame */}
+              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden border border-brand-line bg-brand-subtle relative flex items-center justify-center">
                 {project.imageUrl ? (
                   <img
                     src={project.imageUrl}
@@ -106,11 +115,11 @@ export default function ProjectsPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-brand-muted/50">
                     {project.discipline === 'studio' ? (
-                      <Film size={36} strokeWidth={1.3} />
+                      <Film size={32} strokeWidth={1.3} />
                     ) : project.discipline === 'systems' ? (
-                      <ShieldCheck size={36} strokeWidth={1.3} />
+                      <ShieldCheck size={32} strokeWidth={1.3} />
                     ) : (
-                      <Layers size={36} strokeWidth={1.3} />
+                      <Layers size={32} strokeWidth={1.3} />
                     )}
                     <span className="font-mono text-[10px] uppercase tracking-widest">
                       {project.category}
@@ -123,52 +132,47 @@ export default function ProjectsPage() {
                 </span>
               </div>
 
-              <div className="p-6 md:p-7 space-y-3">
-                <p
-                  className={`font-mono text-[10.5px] uppercase tracking-[0.1em] font-medium ${
-                    project.discipline === 'studio' ? 'text-brand-craft' : 'text-brand-accent'
-                  }`}
-                >
-                  {project.category}
-                </p>
-                <h2 className="font-editorial text-2xl sm:text-[26px] text-brand-dark group-hover:text-brand-accent transition-colors leading-snug">
+              {/* Tight Editorial Metadata */}
+              <div className="space-y-1.5 px-0.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className={`font-mono text-[10.5px] uppercase tracking-[0.1em] font-medium ${
+                      project.discipline === 'studio' ? 'text-brand-craft' : 'text-brand-accent'
+                    }`}
+                  >
+                    {project.category}
+                  </span>
+                  <span className="font-mono text-[10.5px] text-brand-muted">
+                    {project.technologies.slice(0, 2).join(' · ')}
+                  </span>
+                </div>
+
+                <h2 className="font-editorial text-2xl sm:text-[28px] font-normal text-brand-dark group-hover:text-brand-accent transition-colors leading-snug">
                   {project.title}
                 </h2>
-                <p className="text-sm text-brand-muted leading-relaxed">{project.description}</p>
 
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  {project.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-2.5 py-0.5 rounded-full bg-brand-subtle border border-brand-line font-mono text-[10px] text-brand-muted"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <p className="text-sm text-brand-muted leading-relaxed">
+                  {project.subtitle}
+                </p>
               </div>
             </div>
 
-            <div className="px-6 md:px-7 py-4 border-t border-brand-line bg-brand-subtle/40 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => handleProjectInspect(project.id, project.discipline)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-dark hover:text-brand-accent transition-colors cursor-pointer"
-              >
-                <span>
-                  {project.discipline === 'studio' ? 'Watch Master & Breakdown' : 'Open Case Study'}
-                </span>
-                <ArrowRight size={13} />
-              </button>
+            {/* Minimal Action Line */}
+            <div className="pt-3 border-t border-brand-line flex items-center justify-between px-0.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-dark group-hover:text-brand-accent transition-colors">
+                <span>{project.discipline === 'studio' ? 'Watch Master' : 'Read Case Study'}</span>
+                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
 
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-brand-accent hover:text-brand-dark transition-colors"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-brand-muted hover:text-brand-dark transition-colors"
                 >
-                  <span>Live</span>
+                  <span>Visit Live</span>
                   <ExternalLink size={11} />
                 </a>
               )}
@@ -177,22 +181,18 @@ export default function ProjectsPage() {
         ))}
       </div>
 
-      {/* Bottom Nudge */}
-      <div className="mt-16 rounded-2xl border border-brand-line bg-brand-surface p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h3 className="font-editorial text-2xl text-brand-dark">
-            Have a specific product or system in mind?
-          </h3>
-          <p className="text-sm text-brand-muted">
-            Request a custom 10 second spec concept or book a technical architecture call.
-          </p>
-        </div>
+      {/* Direct Closing Line */}
+      <div className="mt-20 pt-10 border-t border-brand-line flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <p className="font-editorial text-2xl sm:text-3xl text-brand-dark">
+          Want to see your product through this pipeline?
+        </p>
         <button
           type="button"
-          onClick={() => openContact()}
-          className="inline-flex items-center justify-center rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-6 py-3 text-xs font-medium transition-colors shrink-0 cursor-pointer"
+          onClick={() => openContact('Brand Commercial / Product Ad')}
+          className="inline-flex items-center gap-2 rounded-full bg-brand-dark text-brand-bg hover:bg-brand-accent hover:text-white px-6 py-3 text-xs font-medium transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
         >
-          Start a Conversation
+          <span>Request a 10s Spec Concept</span>
+          <ArrowUpRight size={14} />
         </button>
       </div>
     </section>

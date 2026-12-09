@@ -34,3 +34,17 @@ the blurb shown on the card. Keep it short.
 
 The body of the file (everything after the second `---`) is the blurb.
 No markdown rendering happens beyond plain text, keep it to a sentence or two.
+
+## What happens at build time
+
+`npm run build` prerenders every article to static HTML with its own title,
+description, canonical URL, Open Graph tags and `BlogPosting` structured data,
+and adds it to `sitemap.xml`, `rss.xml`, `llms.txt` and a Markdown twin at
+`/writing/<slug>.md`. Nothing to configure per article, but two fields matter:
+
+- `summary` becomes the search snippet and share text. Aim for 140 to 160 characters.
+- `date` must be `YYYY-MM-DD`. It feeds the sitemap, the feed and the schema.
+
+After adding or retitling an article, run `npm run og` once (needs ImageMagick)
+to draw its share card into `public/og/`, then commit the image. Link to other
+articles with site relative links such as `[text](/writing/other-slug)`.

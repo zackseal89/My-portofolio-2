@@ -161,6 +161,23 @@ details summary::-webkit-details-marker {
   border-radius: 3px;
 }
 
+/* Screening room surface: always dark, whatever the site theme.
+   Used wherever footage is the background (home reel, contact sheet). */
+.on-film {
+  --color-brand-bg: #0B0C0E;
+  --color-brand-surface: #131519;
+  --color-brand-subtle: #1A1D23;
+  --color-brand-dark: #F4F2EC;
+  --color-brand-muted: #A6ABB3;
+  --color-brand-accent: #9DC0E6;
+  --color-brand-accent-soft: rgba(157, 192, 230, 0.14);
+  --color-brand-craft: #D9AD7C;
+  --color-brand-craft-soft: rgba(217, 173, 124, 0.14);
+  --color-brand-line: rgba(244, 242, 236, 0.14);
+  --color-brand-line-strong: rgba(244, 242, 236, 0.32);
+  color: var(--color-brand-dark);
+}
+
 /* Architectural hairline utility */
 .editorial-rule {
   border-color: var(--line);

@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ChevronDown, ArrowRight } from 'lucide-react';
 import { BOOKS } from '../data';
 import { Book } from '../types';
 
@@ -41,22 +41,22 @@ export default function BooksPage() {
   });
 
   return (
-    <div className="w-full pt-28 md:pt-36 pb-24 px-6 md:px-10 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="space-y-5 pb-10 border-b border-brand-line">
+    <div className="w-full pt-28 md:pt-36 pb-24 px-6 md:px-10 max-w-5xl mx-auto">
+      {/* Compact Header */}
+      <div className="space-y-4 pb-10 border-b border-brand-line">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-craft font-medium">
-          The Reading Room · {BOOKS.length} Selected Works
+          The Reading Room · {BOOKS.length} Texts
         </p>
-        <h1 className="font-editorial text-4xl sm:text-5xl md:text-[54px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.06]">
-          Mental models that outlive frameworks.
+        <h1 className="font-editorial text-4xl sm:text-5xl md:text-[54px] font-normal tracking-[-0.03em] text-brand-dark leading-[1.05]">
+          Mental models that <em className="italic">outlive</em> frameworks.
         </h1>
-        <p className="text-sm sm:text-base text-brand-muted leading-relaxed max-w-2xl">
-          A working notebook, not a trophy shelf. Unfiltered verdicts on foundational texts across systems thinking, risk asymmetry, philosophy of mind, and craft, and the exact decisions they shape in my software and direction.
+        <p className="text-sm text-brand-muted leading-relaxed max-w-xl">
+          Twelve foundational books across systems, risk, philosophy, and craft. Click any title for the axiom and how it shapes my work.
         </p>
 
         {/* Filters */}
-        <div className="pt-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          <div className="flex flex-wrap gap-2">
+        <div className="pt-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -73,87 +73,93 @@ export default function BooksPage() {
             ))}
           </div>
 
-          <div className="relative md:w-72">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
+          <div className="relative md:w-64">
+            <Search size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search titles, authors, axioms..."
-              aria-label="Search books"
-              className="w-full pl-9 pr-3.5 py-2 rounded-full bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-xs text-brand-dark"
+              placeholder="Filter books..."
+              aria-label="Filter books"
+              className="w-full pl-9 pr-3.5 py-1.5 rounded-full bg-brand-surface border border-brand-line focus:border-brand-accent focus:outline-none text-xs text-brand-dark"
             />
           </div>
         </div>
       </div>
 
-      {/* Books Grid */}
-      <div className="pt-12">
+      {/* Expandable Editorial Ledger */}
+      <div className="pt-2">
         {filteredBooks.length === 0 ? (
-          <div className="rounded-2xl border border-brand-line bg-brand-surface p-12 text-center space-y-3">
-            <p className="font-editorial text-xl text-brand-dark">No works matched your filter.</p>
+          <div className="py-16 text-center space-y-3">
+            <p className="font-editorial text-xl text-brand-dark">No matching titles.</p>
             <button
               type="button"
               onClick={() => {
                 setSelectedCategory('All');
                 setSearchQuery('');
               }}
-              className="rounded-full border border-brand-line-strong px-4 py-2 text-xs font-medium text-brand-dark hover:bg-brand-subtle cursor-pointer"
+              className="rounded-full border border-brand-line-strong px-4 py-1.5 text-xs font-medium text-brand-dark hover:bg-brand-subtle cursor-pointer"
             >
               Reset filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {filteredBooks.map((book) => (
-              <article
-                key={book.id}
-                className="rounded-2xl border border-brand-line bg-brand-surface p-6 md:p-8 flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
-                    <span className="text-brand-craft font-medium">{book.category}</span>
-                    <span className="text-brand-muted">
-                      {book.year} · {book.status}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h2 className="font-editorial text-2xl text-brand-dark leading-snug">
+          <div className="divide-y divide-brand-line border-b border-brand-line">
+            {filteredBooks.map((book, idx) => (
+              <details key={book.id} open={idx === 0} className="group py-5">
+                <summary className="list-none grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-baseline cursor-pointer select-none">
+                  <div className="md:col-span-5">
+                    <h2 className="font-editorial text-xl sm:text-2xl text-brand-dark group-hover:text-brand-accent transition-colors leading-snug">
                       {book.title}
                     </h2>
-                    <p className="text-xs text-brand-muted mt-1">{book.author}</p>
+                    <p className="text-xs text-brand-muted mt-0.5">
+                      {book.author} · {book.year}
+                    </p>
                   </div>
 
-                  <blockquote className="font-editorial italic text-base text-brand-dark/90 border-l-2 border-brand-accent/50 pl-4 py-0.5 leading-relaxed">
-                    “{book.keyAxiom}”
-                  </blockquote>
-
-                  <p className="text-sm text-brand-muted leading-relaxed">{book.verdict}</p>
-                </div>
-
-                <div className="pt-4 border-t border-brand-line space-y-1">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-accent font-medium">
-                    Impact on Practice
+                  <p className="md:col-span-5 text-xs sm:text-sm text-brand-muted leading-relaxed line-clamp-2 md:line-clamp-none">
+                    {book.verdict}
                   </p>
-                  <p className="text-xs text-brand-dark/85 leading-relaxed">{book.impactOnCode}</p>
+
+                  <div className="md:col-span-2 flex items-center md:justify-end gap-2 font-mono text-[10.5px] text-brand-craft">
+                    <span className="truncate">{book.category.split(' & ')[0]}</span>
+                    <ChevronDown
+                      size={14}
+                      className="text-brand-muted shrink-0 transition-transform duration-200 group-open:rotate-180"
+                    />
+                  </div>
+                </summary>
+
+                <div className="mt-4 pt-4 border-t border-brand-line/60 grid grid-cols-1 md:grid-cols-12 gap-6">
+                  <div className="md:col-span-5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-muted mb-1.5">
+                      Key Axiom
+                    </p>
+                    <blockquote className="font-editorial italic text-base text-brand-dark/90 border-l-2 border-brand-accent/50 pl-3.5 leading-relaxed">
+                      “{book.keyAxiom}”
+                    </blockquote>
+                  </div>
+                  <div className="md:col-span-7">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-brand-accent font-medium mb-1.5">
+                      Direct Impact on Practice
+                    </p>
+                    <p className="text-sm text-brand-dark/85 leading-relaxed">{book.impactOnCode}</p>
+                  </div>
                 </div>
-              </article>
+              </details>
             ))}
           </div>
         )}
       </div>
 
-      {/* Footer note */}
-      <div className="mt-16 rounded-2xl border border-brand-line bg-brand-surface p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-sm text-brand-muted max-w-2xl">
-          Want to see how these mental models translate into LegalTech governance and commercial direction?
-        </p>
+      {/* Quiet Footer Link */}
+      <div className="mt-12 flex items-center justify-between text-xs text-brand-muted">
+        <span>Updated as mental models survive real projects.</span>
         <Link
           to="/about"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-accent hover:text-brand-dark transition-colors shrink-0"
+          className="inline-flex items-center gap-1 font-medium text-brand-dark hover:text-brand-accent transition-colors"
         >
-          <span>Read Zachary’s biography</span>
+          <span>Back to About</span>
           <ArrowRight size={13} />
         </Link>
       </div>

@@ -51,8 +51,12 @@ function syncColorSchemeMeta(override: Theme | null) {
 }
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const [override, setOverride] = useState<Theme | null>(() => getStoredOverride());
-  const [systemTheme, setSystemTheme] = useState<Theme>(() => getSystemTheme());
+  // Start from fixed values so the prerendered HTML and the first client render match;
+  // the real preference is read right after mount. Colours never flash because the
+  // inline script in index.html has already set the color-scheme meta.
+  const [override, setOverride] = useState<Theme | null>(null);
+  const [systemTheme, setSystemTheme] = useState<Theme>('light');
+  const [ready, setReady] = useState(false);
 
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [contactDefaultType, setContactDefaultType] = useState('Brand Commercial / Product Ad');
@@ -61,8 +65,14 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const resolvedTheme: Theme = override ?? systemTheme;
 
   useEffect(() => {
-    syncColorSchemeMeta(override);
-  }, [override]);
+    setOverride(getStoredOverride());
+    setSystemTheme(getSystemTheme());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) syncColorSchemeMeta(override);
+  }, [override, ready]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');

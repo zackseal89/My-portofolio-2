@@ -71,7 +71,7 @@ When a merchant pastes a Shopify product link into Creatify, the system does not
 
 Look at Arcads. They dominate the "AI UGC" market not because their AI actors look like Hollywood celebrities, but because their avatars deliver tightly scripted direct-response hooks while the actual physical product is composited cleanly beside them.
 
-![Ad Orchestration vs. Prompt-to-Video Decay: 15s Retention & Conversion Funnel](/assets/images/retention-funnel-chart.png)
+![Ad Orchestration vs. Prompt-to-Video Decay: 15s Retention & Conversion Funnel](/assets/images/retention-funnel-chart.webp)
 
 ---
 
@@ -81,7 +81,7 @@ If you hand an open prompt to an AI model, it will generate a scene.
 
 If you want an ad that converts, you need a deterministic 15-second timeline built around four non-negotiable acts:
 
-![The 4-Act Direct Response Video Ad Framework: Whiteboard Blueprint](/assets/images/four-act-framework-whiteboard.jpg)
+![The 4-Act Direct Response Video Ad Framework: Whiteboard Blueprint](/assets/images/four-act-framework-whiteboard.webp)
 
 ### Act 1: The Hook (0.0s – 3.0s)
 Your only objective is stopping the thumb. If your 3-second retention rate falls below 30%, the remaining twelve seconds do not matter. The hook requires immediate high-contrast motion, a visual pattern interrupt, and kinetic typography posing a specific, friction-loaded question.
