@@ -262,6 +262,9 @@ export default function MediaLibraryGallery({ compactHeader = false }: MediaLibr
     { id: 'short', label: 'Vertical Shorts · 9:16', count: counts.short },
   ];
 
+  // The full header is the Media Library page title; the compact one sits under another page's heading.
+  const Heading = compactHeader ? 'h3' : 'h1';
+
   return (
     <div className="space-y-8" id="media-library">
       {/* Header + Public Drive Vault Banner */}
@@ -271,13 +274,13 @@ export default function MediaLibraryGallery({ compactHeader = false }: MediaLibr
             <Film size={13} />
             <span>Complete Directed Media Library &amp; Public Vault</span>
           </div>
-          <h3
+          <Heading
             className={`font-editorial font-normal tracking-[-0.025em] text-brand-dark leading-[1.1] ${
               compactHeader ? 'text-2xl sm:text-3xl md:text-[36px]' : 'text-3xl sm:text-4xl md:text-[46px]'
             }`}
           >
             Every film, commercial, and vertical cut in one screening room.
-          </h3>
+          </Heading>
           <p className="text-sm text-brand-muted leading-relaxed">
             Browse all {counts.all} mastered productions across broadcast grade brand commercials,
             longform history &amp; psychology films, and 9:16 companion shorts. Every full bitrate master
